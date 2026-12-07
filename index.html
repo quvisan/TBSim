@@ -45,7 +45,7 @@ nav.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
 <b class="t">Mischanlagensteuerung</b><span style="color:#8fa3b6">Lernsimulator</span>
 <span class="sp"></span>
 <div class="st"><span class="chip" id="tMode">AUS</span><span class="chip" id="tClk">06:00:00</span><button class="alm" id="tAlm" type="button">Störungen 0</button></div>
-<nav class="tabs" aria-label="Module"><a href="#prozess">Prozessbild</a><a href="#auftraege">Aufträge</a><a href="#rezepturen">Rezepturen</a><a href="#silos">Silobestand</a><a href="#logbuch">Logbuch</a><a href="#lieferscheine">Lieferscheine</a><a href="#schulung">Schulung</a></nav>
+<nav class="tabs" aria-label="Module"><a href="#prozess">Prozessbild</a><a href="#auftraege">Aufträge</a><a href="#rezepturen">Rezepturen</a><a href="#silos">Silobestand</a><a href="#logbuch">Logbuch</a><a href="#lieferscheine">Lieferscheine</a><a href="#schulung">Prüfung</a></nav>
 </header>
 
 <style>
@@ -110,6 +110,7 @@ svg #ampR{fill:#3b1412}svg #ampR.on{fill:#ff3b30;filter:drop-shadow(0 0 6px #ff3
 .wx{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.wx b{color:var(--ink)}
 </style>
 <div class="side">
+<div class="aptask" id="apBan" hidden></div>
 <div class="card">
 <div class="ph"><span id="sPh">Bereit</span><span id="sCh">–</span><select id="iSpd" aria-label="Tempo" style="width:auto;min-height:30px;border:0;padding:0;background:transparent;font:700 15px B612"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
 <div class="stat"><div><span>Waagen</span><b id="sSc">–</b></div><div><span>Mischer</span><b id="sMx">–</b></div></div>
@@ -221,6 +222,33 @@ h4{margin:14px 0 6px;font-size:15px}
 .q button.r{background:var(--run);border-color:var(--run);color:#fff}.q button.w{background:var(--bad);border-color:var(--bad);color:#fff}.q .fb{font-size:14px;color:var(--mut);margin:6px 0 0}
 </style>
 <section class="view" id="v-schulung" hidden>
+<style>
+.xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.xc h3{margin:0 0 4px}.xc p{margin:0 0 8px;font-size:14px;color:var(--mut)}.xc .res{font:700 18px B612,sans-serif;margin:6px 0}.xc .res small{font:400 13px "IBM Plex Sans",sans-serif;color:var(--mut)}
+.xc button{width:100%}.xsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.xsum div{background:var(--pan2);border-radius:8px;padding:10px}.xsum span{display:block;font-size:12px;color:var(--mut)}.xsum b{font:700 22px B612,sans-serif}
+.pass{color:var(--run)}.fail{color:var(--bad)}
+.exam{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto}
+.exam header{position:sticky;top:0;background:var(--bar);color:#e6eef6;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(2vw,12px);z-index:2}
+.exam header b{font:700 17px B612,sans-serif}.exam header button{background:#24384c;color:#e6eef6;border:0}.exam header .sp{flex:1}.exam header .chip{font:700 15px B612,sans-serif}
+.exam main{max-width:860px;margin:0 auto;padding:16px max(2vw,12px) 40px}
+.qn{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}.qn button{min-width:40px;min-height:36px;padding:0 6px;font-size:13px}.qn button.ans{background:var(--pan2)}.qn button.cur{outline:3px solid var(--sel)}
+.qq{background:var(--paper);border:1px solid var(--ln);border-radius:8px;padding:18px}.qq .t{font-size:17px;font-weight:500;margin:0 0 14px}
+.qq table{margin:8px 0 14px;max-width:560px}.qo{display:grid;gap:8px}.qo button{text-align:left;min-height:50px;padding:8px 14px;font-weight:500}.qo button[aria-pressed=true]{background:var(--sel);color:#fff;border-color:var(--sel)}
+.qnum{display:flex;gap:8px;align-items:center}.qnum input{max-width:220px;min-height:50px;font-size:18px;padding:0 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper)}
+.qord{display:grid;gap:6px}.qord div{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:6px;align-items:center;background:var(--pan2);border-radius:6px;padding:6px 8px}.qord button{min-height:40px;min-width:44px;padding:0}
+.xnav{display:flex;gap:8px;margin-top:14px}.xnav button{flex:1}
+.rv{border-left:4px solid var(--ln);padding:8px 12px;margin:8px 0;background:var(--paper);border-radius:0 6px 6px 0;font-size:14px}.rv.ok{border-color:var(--run)}.rv.no{border-color:var(--bad)}.rv p{margin:4px 0}
+.aptask{border:2px solid var(--agg);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:light-dark(#fff8e6,#2a2110);font-size:14px}
+</style>
+<h2>IHK-Abschlussprüfung · Verfahrensmechaniker/-in Steine und Erden · FR Transportbeton</h2>
+<p style="max-width:80ch;margin:0 0 12px">Prüfungstraining nach dem Aufbau der Ausbildungsverordnung von 2004 (§ 8): praktische Prüfung aus Prüfungsstück und vier Arbeitsproben, schriftlich Technologie, Arbeitsplanung, Technische Mathematik sowie Wirtschafts- und Sozialkunde. Die Aufgaben sind eigene Übungsaufgaben, keine Original-Prüfungsaufgaben der IHK oder PAL.</p>
+<div class="card" style="margin-bottom:10px"><h3>Gesamtergebnis</h3><div class="xsum" id="xSum"></div><p class="hint" id="xRule" style="font-size:13px;color:var(--mut);margin:8px 0 0"></p></div>
+<h3>Kenntnisprüfung (schriftlich)</h3>
+<div class="xgrid" id="xWrit"></div>
+<h3 style="margin-top:16px">Fertigkeitsprüfung (praktisch)</h3>
+<div class="xgrid" id="xPrac"></div>
+<p style="margin-top:10px"><button type="button" id="xReset">Alle Ergebnisse zurücksetzen</button></p>
+<details style="margin-top:18px"><summary style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">Lernbereich: Übungen, Ablauf einer Charge, Fachbegriffe, Kurzquiz</summary>
 <h2>Übungen</h2><div class="exs" id="exs"></div>
 <h2 style="margin-top:22px">Ablauf einer Charge</h2>
 <div class="learn">
@@ -240,7 +268,9 @@ h4{margin:14px 0 6px;font-size:15px}
 <dt>Brückenbildung</dt><dd>Zement staut sich im Silokonus; Abhilfe durch Belüftung.</dd>
 </dl>
 <h2 style="margin-top:22px">Wissenscheck</h2><div id="quiz"></div>
+</details>
 </section>
+<section class="exam" id="exam" hidden><header><b id="xTitle"></b><span class="sp"></span><span class="chip" id="xTime"></span><button type="button" id="xClose">Abbrechen</button></header><main id="xBody"></main></section>
 <p class="disc">Unabhängige Lernsimulation, keine Original-Software eines Herstellers. Rezepturen, Kunden und Aufträge sind erfunden; Grenzwerte vereinfacht nach DIN EN 206 und DIN 1045-2.</p>
 
 <script>
@@ -521,11 +551,15 @@ const FD={
 const EVPOOL=['estop','motor','probe'];
 const F={};
 const hasF=k=>!!F[k]&&!F[k].fixed;
-function raise(k,meta){if(F[k])return;F[k]={meta,fix:0};log('Störung: '+FD[k].t+(meta&&meta.label?` (${meta.label})`:''),'al');renderFlt()}
+const diag=k=>S.exam&&S.exam.ap==='ap2'&&SYM[k];
+function raise(k,meta){if(F[k])return;F[k]={meta,fix:0};if(diag(k))F[k].opts=shuffle([k,...shuffle(Object.keys(SYM).filter(x=>x!==k)).slice(0,2)]);
+ log('Störung: '+(diag(k)?SYM[k]:FD[k].t)+(meta&&meta.label&&!diag(k)?` (${meta.label})`:''),'al');renderFlt()}
 function clearF(k,msg){if(!F[k])return;delete F[k];if(msg)log(msg,'op');renderFlt()}
 function renderFlt(){const ks=Object.keys(F);$('fltCard').hidden=!ks.length;
- $('fltList').innerHTML=ks.map(k=>`<div class="flt"><div>${FD[k].t}${F[k].meta&&F[k].meta.label?` · <b>${esc(F[k].meta.label)}</b>`:''}</div><button type="button" class="dng" data-fx="${k}" ${F[k].fix>0?'disabled':''}>${F[k].fix>0?`${FD[k].fix} … ${Math.ceil(F[k].fix)} s`:FD[k].fix}</button></div>`).join('')}
-$('fltList').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;
+ $('fltList').innerHTML=ks.map(k=>F[k].opts&&!(F[k].fix>0)?`<div class="flt"><div><b>Symptom:</b> ${SYM[k]}</div>${F[k].opts.map(o=>`<button type="button" class="dng" data-dg="${k}|${o}">${FD[o].fix}</button>`).join('')}</div>`:`<div class="flt"><div>${F[k].opts?SYM[k]:FD[k].t}${F[k].meta&&F[k].meta.label?` · <b>${esc(F[k].meta.label)}</b>`:''}</div><button type="button" class="dng" data-fx="${k}" ${F[k].fix>0?'disabled':''}>${F[k].fix>0?`${FD[k].fix} … ${Math.ceil(F[k].fix)} s`:FD[k].fix}</button></div>`).join('')}
+$('fltList').onclick=e=>{const g=e.target.closest('[data-dg]');if(g){const [k,o]=g.dataset.dg.split('|');if(!F[k])return;
+  if(o===k){log(`Diagnose richtig: ${FD[k].t}`,'op');F[k].fix=FD[k].d;renderFlt()}else{S.exam.wrong++;log(`Fehldiagnose: „${FD[o].fix}“ hilft nicht`,'al');F[k].opts=F[k].opts.filter(x=>x!==o);renderFlt();renderAPBanner()}return}
+ const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;
  if(k==='silo'){go('silos');return}if(k==='frost'){if(!ENV.hot){ENV.hot=true;renderWx();log('Warmwasserbereitung eingeschaltet','op')}clearF('frost','Kälteeinbruch: mit Warmwasser gegengesteuert');return}
  if(k==='rain'){sonde();clearF('rain','Feuchtekorrektur an Sonden angepasst');return}if(k==='abriss'){log('Nachfüllung angefordert','op');return}
  F[k].fix=FD[k].d;log(`${FD[k].fix} …`,'op');renderFlt()};
@@ -544,20 +578,20 @@ function start(){const o=ORD.find(x=>x.id===$('iOrd').value),si=$('iSilo').value
  const r=R[o.s],nb=Math.ceil(o.v/3-1e-9);
  S.ord={o,id:o.id,r,V:o.v,nb,b:o.v/nb,silo:+si,mode:S.mode,dis:S.dis,fz,no:'LS-'+(48100+S.notes.length*7+Math.floor(Math.random()*6))};
  o.st='in Produktion';S.cur=0;S.disc=0;S.rows=[];S.curves=[];S.rained=false;SC={ph:'idle'};MX={ph:'empty'};for(const k in SEG)delete SEG[k];T0=0;
- S.plan=S.dis?shuffle(FPOOL).slice(0,Math.min(nb+1,3)):[];
+ S.plan=S.dis?shuffle(FPOOL).slice(0,Math.min(nb+1,3)):[];if(S.exam&&S.exam.ap==='ap2')S.plan=shuffle(FPOOL).slice(0,3);
  if(S.dis&&ENV.out>0&&Math.random()<.25){ENV.out=-6;renderWx();raise('frost')}
- S.truckEv=S.dis&&Math.random()<.45?(Math.random()<.6?'truck':'drum'):null;S.evT=20+Math.random()*25;S.probe=null;
+ S.truckEv=S.dis&&Math.random()<.45?(Math.random()<.6?'truck':'drum'):null;S.evT=(S.exam&&S.exam.ap==='ap2'?10:20)+Math.random()*25;S.probe=null;
  fz.st='einfahrt';TRK={f:fz,ph:'ein',t:0,load:0};
  lock(true);buildRows();renderProto();if(S.fp)buildFP();
  log(`Auftrag ${o.id}: ${nf(o.v,1)} m³ ${r.n}, ${nb} Charge${nb>1?'n':''} à ${nf(o.v/nb,2)} m³, Fahrzeug ${fz.id}`);
  if(+si!==r.cem)log(`Warnung: Rezeptur verlangt ${SILO[r.cem]}, bestätigt ist S${+si+1}.`,'al')}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function abort(){const o=S.ord;log(`Auftrag ${o.id} abgebrochen`,'al');o.o.st='offen';
+function abort(){const o=S.ord;log(`Auftrag ${o.id} abgebrochen`,'al');if(S.exam){log(EXAMS[S.exam.ap].n+' abgebrochen, keine Wertung','al');S.exam=null;renderAPBanner()}o.o.st='offen';
  for(const k in F)if(!['frost','rain'].includes(k))delete F[k];S.probe=null;renderFlt();
  if(TRK){TRK.ph='aus';TRK.t=0;TRK.f.st='ausfahrt';TRK.abort=true}S.ord=null;SC={ph:'idle'};MX={ph:'empty'};lock(false);fillOrdSel();fillFz()}
 function newBatch(){const o=S.ord,r=o.r,b=o.b,mIn=AG.map((k,i)=>Math.max(0,+$('iM'+i).value||0)/100),soll={};
  AG.forEach((k,i)=>soll[k]=r.a[i]*b*(1+mIn[i]));soll.z=r.z*b;soll.w=Math.max(0,(r.w-r.a.reduce((s,a,i)=>s+a*mIn[i],0))*b);soll.f=r.fm*b;
- const fault=S.plan.length&&Math.random()<.7?S.plan.shift():null;
+ const fault=S.plan.length&&(Math.random()<.7||(S.exam&&S.exam.ap==='ap2'))?S.plan.shift():null;
  SC={ph:'dosing',n:S.cur+1,soll,ist:Object.fromEntries(C.map(c=>[c.k,0])),run:{},done:{},m:mAct.slice(),goEmpty:false,fault,
   trig:fault==='bridge'?soll.z*(.25+Math.random()*.4):fault==='belt'?.3+Math.random()*.4:0};
  C.forEach(c=>{SC.run[c.k]=0;SC.done[c.k]=soll[c.k]<=0});S.cur++;
@@ -606,7 +640,7 @@ function record(){const o=S.ord,r=o.r,bt=MX.bt,m=calc(bt),lim=r.lim,am=Math.roun
  S.rows.push({n:bt.n,z:bt.ist.z,m,am,mix:MX.mix,f:bt.ist.f,T:MX.T,ok});renderProto()}
 function finish(){const o=S.ord,rows=S.rows,nk=Object.keys(rows[0].ok).length,sc=Math.round(rows.reduce((s,x)=>s+Object.values(x.ok).filter(Boolean).length,0)/(rows.length*nk)*100);
  o.o.st='fertig';S.notes.unshift({no:o.no,id:o.id,kunde:o.o.k,o:o.o,fz:o.fz.id,r:o.r,silo:o.silo,V:o.V,nb:o.nb,mode:o.mode,end:S.clock,rows,sc});
- log(`Auftrag ${o.id} fertig, Lieferschein ${o.no}, Bewertung ${sc} %. ${o.fz.id} fährt aus.`);
+ log(`Auftrag ${o.id} fertig, Lieferschein ${o.no}, Bewertung ${sc} %. ${o.fz.id} fährt aus.`);if(S.exam)apDone(sc);
  TRK.ph='aus';TRK.t=0;TRK.f.st='ausfahrt';S.ord=null;SC={ph:'idle'};MX={ph:'empty'};lock(false);fillOrdSel();fillFz();S.lsSel=0;
  $('lastMsg').textContent=`Lieferschein ${o.no}: ${sc} %  `;const a=document.createElement('a');a.href='#lieferscheine';a.textContent='Anzeigen';$('lastMsg').append(a)}
 
@@ -746,7 +780,165 @@ const Q=[
 $('quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-q="${i}"><p>${i+1}. ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="fb"></p></div>`).join('');
 $('quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.closest('.q'),q=Q[+d.dataset.q],j=+b.dataset.j;d.querySelectorAll('button').forEach(x=>x.className='');b.className=j===q[2]?'r':'w';d.querySelector('.fb').textContent=(j===q[2]?'Richtig. ':'Nicht ganz. ')+q[3]};
 
-fillOrdSel();fillFz(true);renderFleet();renderWx();renderProto();route();log('Leitrechner bereit.');
+// ---------- IHK-Prüfungstraining ----------
+const rnd=(a,b,st=1)=>Math.round((a+Math.random()*(b-a))/st)*st;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mc=(q,opts,a,ex)=>({type:'mc',q,opts,a,ex});
+const num=(q,a,tol,unit,ex)=>({type:'num',q,a,tol,unit,ex});
+const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const QT=[
+ mc('Ein Beton hat ein Ausbreitmaß von 520 mm. Welche Konsistenzklasse liegt vor?',['F3','F4','F5','F6'],1,'F4 reicht von 490 bis 550 mm.'),
+ mc('Nach welcher Norm wird der Ausbreitversuch durchgeführt?',['DIN EN 12350-5','DIN EN 197-1','DIN EN 12620','DIN EN 934-2'],0,'DIN EN 12350-5 regelt den Ausbreitversuch, Teil 2 das Setzmaß, Teil 7 den Luftgehalt.'),
+ mc('Wie oft wird die Ausbreitplatte beim Ausbreitversuch angehoben und fallen gelassen?',['5-mal','10-mal','15-mal','25-mal'],2,'15 Hubstöße in etwa 15 Sekunden.'),
+ mc('Welche Kantenlänge hat der übliche Probewürfel für die Druckfestigkeit?',['100 mm','150 mm','200 mm','300 mm'],1,'Regelfall ist der 150-mm-Würfel.'),
+ mc('In welchem Betonalter wird die Festigkeitsklasse im Regelfall nachgewiesen?',['7 Tage','14 Tage','28 Tage','56 Tage'],2,'Die Festigkeitsklasse bezieht sich auf 28 Tage.'),
+ mc('Was bedeutet die Zahl 37 in C30/37?',['Zylinderdruckfestigkeit in N/mm²','Würfeldruckfestigkeit in N/mm²','Zementgehalt in dkg/m³','Mindestmischzeit in s'],1,'Erste Zahl: charakteristische Zylinderfestigkeit, zweite: Würfelfestigkeit, jeweils N/mm².'),
+ mc('Was ist CEM III?',['Portlandzement','Portlandkompositzement','Hochofenzement','Puzzolanzement'],2,'CEM III enthält Hüttensand als Hauptbestandteil.'),
+ mc('Wofür steht das „R“ in CEM I 42,5 R?',['Rasche Erstarrung','Hohe Anfangsfestigkeit','Reduzierter Wasseranspruch','Recyclingzement'],1,'R = hohe Anfangsfestigkeit, N = normale Anfangsfestigkeit.'),
+ mc('Wozu dient ein Luftporenbildner (LP)?',['Beton schneller erhärten lassen','Wasser einsparen','Widerstand gegen Frost und Taumittel erhöhen','Bluten erhöhen'],2,'Künstliche Mikroluftporen schaffen Ausweichraum für gefrierendes Wasser.'),
+ mc('Wann setzt man einen Verzögerer (VZ) ein?',['Bei kurzen Fahrzeiten im Winter','Bei hohen Temperaturen oder langen Transport- und Einbauzeiten','Für Sichtbeton immer','Um den w/z-Wert zu senken'],1,'VZ verlängert die Verarbeitbarkeitszeit.'),
+ mc('Welche Expositionsklassen beschreiben Frostangriff mit Taumittel?',['XF1 und XF3','XF2 und XF4','XD1 und XD2','XA1 und XA2'],1,'XF1/XF3 ohne, XF2/XF4 mit Taumittel.'),
+ mc('Auf welchem Messprinzip beruhen die meisten Wägezellen in Mischanlagen?',['Induktion','Dehnungsmessstreifen','Ultraschall','Radar'],1,'DMS ändern ihren Widerstand bei Verformung.'),
+ mc('Wie wird die Sandfeuchte in Mischanlagen meist laufend gemessen?',['Darrprobe bei jeder Charge','Mikrowellen-Feuchtesonde im Bunker','Waage mit Wasserbad','Sichtprüfung'],1,'Die Darrprobe dient zur Kontrolle und Kalibrierung.'),
+ mc('Woran erkennt die Steuerung während des Mischens die Konsistenz?',['Am Füllstand des Silos','An der Leistungsaufnahme des Mischermotors','An der Wassertemperatur','Am Nachlauf der Zementschnecke'],1,'Steiferer Beton braucht mehr Antriebsleistung.'),
+ mc('Was bedeutet SPS?',['Sicherheits-Prüf-System','Speicherprogrammierbare Steuerung','Schalt- und Prozess-Sensor','Standard-Prozess-Schnittstelle'],1,''),
+ mc('Was ist nach Betätigen eines Not-Aus vor dem Wiederanlauf nötig?',['Nichts, die Anlage läuft selbst wieder an','Ursache beseitigen, Not-Aus entriegeln, Wiederanlauf bewusst quittieren','Nur die Sicherung tauschen','Den Mischer leer laufen lassen'],1,'Ein Not-Aus darf nie selbsttätig zum Wiederanlauf führen.'),
+ mc('Warum sind beim Umgang mit Zement Handschuhe und Schutzbrille Pflicht?',['Zement ist brennbar','Zementleim ist stark alkalisch und kann Verätzungen verursachen','Zement ist radioaktiv','Wegen der Lautstärke'],1,'pH-Wert von Zementleim um 12 bis 13.'),
+ mc('Was ist die erste Maßnahme, bevor jemand in einen Mischer einsteigt?',['Mischer mit Wasser spülen','Antrieb freischalten und gegen Wiedereinschalten sichern','Licht einschalten','Mischklappe schließen'],1,'Danach Stillstand prüfen, Erlaubnis einholen, Sicherungsposten stellen.'),
+ mc('Wie wird Restwasser aus der Fahrzeugreinigung üblicherweise verwertet?',['In den Kanal eingeleitet','Aufbereitet und als Teil des Zugabewassers wiederverwendet','Verdampft','Als Sondermüll entsorgt'],1,'Restwasser kann unter Auflagen als Zugabewasser dienen.'),
+ mc('Welche Maßnahme spart in einem Betonwerk am meisten Energie bei der Druckluft?',['Druck erhöhen','Leckagen finden und beseitigen','Kompressor dauernd laufen lassen','Leitungen verlängern'],1,'Leckagen sind der häufigste Energieverlust in Druckluftnetzen.'),
+ mc('Welche Angabe gehört NICHT auf den Betonlieferschein?',['Festigkeitsklasse','Uhrzeit der Beladung','Größtkorn','Stundenlohn des Fahrers'],3,''),
+ mc('Bis wann muss Transportbeton im Regelfall entladen sein?',['30 min nach Wasserzugabe','60 min nach Wasserzugabe','90 min nach Wasserzugabe','3 h nach Wasserzugabe'],2,''),
+ mc('Zu welcher Mischerart gehört der Doppelwellenmischer?',['Freifallmischer','Zwangsmischer','Durchlaufmischer ohne Werkzeuge','Kippmischer'],1,'Die Trommel des Fahrmischers arbeitet dagegen als Freifallmischer.'),
+ mc('Welche Dosiertoleranz gilt für Zusatzmittel?',['±1 %','±3 %','±5 %','±10 %'],2,'Zement, Wasser, Gesteinskörnung ±3 %, Zusatzmittel ±5 %.'),
+ mc('Was kennzeichnet Werkfrischmörtel?',['Er wird auf der Baustelle aus Sackware gemischt','Er wird im Werk gebrauchsfertig gemischt und ist durch Verzögerer lange verarbeitbar','Er enthält nur Kalk','Er wird trocken geliefert'],1,''),
+ mc('Was bedeutet die Bezeichnung „8/16“ bei Gesteinskörnung?',['8 % Feinanteil, 16 % Wasser','Kleinstes Korn 8 mm, größtes Korn 16 mm','Dichte 8 bis 16 kg/dm³','Siebdauer 8 bis 16 min'],1,'d/D = untere und obere Siebgröße.'),
+ mc('Welche Frischbetontemperatur darf beim Einbau im Regelfall nicht unterschritten werden?',['0 °C','+5 °C','+10 °C','+15 °C'],1,''),
+ mc('Mit welchem Verfahren wird der Luftgehalt von Frischbeton meist bestimmt?',['Druckausgleichsverfahren','Darrverfahren','Siebanalyse','Rückprallhammer'],0,'DIN EN 12350-7.'),
+ mc('Welche Trockenrohdichte hat Normalbeton?',['800–2000 kg/m³','2000–2600 kg/m³','2600–3200 kg/m³','über 3200 kg/m³'],1,''),
+ mc('Welcher Zusatzstoff ist puzzolanisch (Typ II)?',['Kalksteinmehl','Steinkohlenflugasche','Pigment','Quarzmehl'],1,'Kalksteinmehl ist ein inerter Typ-I-Zusatzstoff.'),
+ mc('Wozu dient der Filter auf dem Zementsilo?',['Er kühlt den Zement','Er hält Staub beim pneumatischen Befüllen zurück','Er misst den Füllstand','Er verhindert Brückenbildung'],1,''),
+ mc('Warum schaltet die Waage vor dem Sollwert auf Feindosierung?',['Weil nach dem Schließen noch Material nachfällt (Nachlauf)','Um die Waage zu kalibrieren','Damit der Mischer anläuft','Wegen der Feuchte'],0,''),
+ mc('Ein Bunker liefert kein Material, obwohl der Verschluss offen ist. Wahrscheinliche Ursache?',['Feuchtesonde defekt','Bunker leer oder Materialbrücke im Bunker','Mischer zu voll','Wasserpumpe defekt'],1,''),
+ mc('Was beschreibt der w/z-Wert?',['Wirksames Wasser zu Zement','Wasser zu Gesteinskörnung','Zement zu Zusatzstoff','Zugabewasser zu Restwasser'],0,''),
+ mc('Welche Aufgabe hat die Disposition im Transportbetonwerk?',['Rezepturen prüfen lassen','Aufträge, Produktion und Fahrzeuge zeitlich abstimmen','Zement herstellen','Prüfkörper lagern'],1,'')];
+const QW=[
+ mc('Wie lange darf die Probezeit in der Ausbildung dauern?',['höchstens 1 Monat','1 bis 4 Monate','6 Monate','12 Monate'],1,'§ 20 BBiG.'),
+ mc('Wo wird der Ausbildungsvertrag eingetragen?',['Beim Finanzamt','Bei der zuständigen Stelle (IHK)','Bei der Berufsschule','Bei der Krankenkasse'],1,''),
+ mc('Ein Azubi will nach der Probezeit die Berufsausbildung aufgeben. Welche Kündigungsfrist gilt?',['keine','2 Wochen','4 Wochen','3 Monate'],2,'§ 22 BBiG.'),
+ mc('Wer trägt die Beiträge zur gesetzlichen Unfallversicherung?',['Arbeitnehmer allein','Arbeitgeber allein','beide je zur Hälfte','der Staat'],1,'Träger ist die Berufsgenossenschaft.'),
+ mc('Ab wie vielen ständigen wahlberechtigten Arbeitnehmern kann ein Betriebsrat gewählt werden?',['3','5','10','20'],1,'§ 1 BetrVG.'),
+ mc('Wen vertritt die Jugend- und Auszubildendenvertretung?',['Alle Beschäftigten','Jugendliche unter 18 und Auszubildende unter 25','Nur Führungskräfte','Nur Praktikanten'],1,''),
+ mc('Ein Azubi ist zu Beginn des Kalenderjahres 16 Jahre alt. Wie viele Werktage Urlaub stehen ihm mindestens zu?',['24','25','27','30'],2,'JArbSchG: noch nicht 17 Jahre: 27 Werktage.'),
+ mc('Welcher Zweig gehört NICHT zur Sozialversicherung?',['Pflegeversicherung','Rentenversicherung','Haftpflichtversicherung','Arbeitslosenversicherung'],2,''),
+ mc('Wer schließt einen Flächentarifvertrag?',['Betriebsrat und Arbeitgeber','Gewerkschaft und Arbeitgeberverband','IHK und Berufsschule','Staat und Gewerkschaft'],1,''),
+ mc('Was regelt eine Betriebsvereinbarung?',['Bundesweite Löhne','Betriebliche Fragen zwischen Arbeitgeber und Betriebsrat','Steuersätze','Prüfungsordnungen'],1,''),
+ mc('Was ist Voraussetzung für die Zulassung zur Abschlussprüfung?',['Führerschein','Geführter Ausbildungsnachweis','Mindestens Note 2 in der Berufsschule','Betriebsratsmitgliedschaft'],1,''),
+ mc('Was bedeutet Friedenspflicht?',['Kein Streik über Inhalte eines laufenden Tarifvertrags','Kündigungsverbot für Azubis','Pflicht zur Teilnahme an Betriebsversammlungen','Verbot von Überstunden'],0,''),
+ mc('Welche Stelle überwacht neben der Berufsgenossenschaft den Arbeitsschutz?',['Gewerbeaufsicht bzw. Arbeitsschutzbehörde','Bundesagentur für Arbeit','Handwerkskammer','Finanzamt'],0,''),
+ mc('Was erhält der Azubi am Ende der Ausbildung vom Betrieb?',['Ein schriftliches Ausbildungszeugnis','Eine Meisterurkunde','Einen Gesellenbrief','Nichts'],0,'§ 16 BBiG.'),
+ mc('Was wird vom Bruttolohn NICHT abgezogen?',['Lohnsteuer','Rentenversicherungsbeitrag','Beitrag zur Unfallversicherung','Krankenversicherungsbeitrag'],2,'Die Unfallversicherung zahlt der Arbeitgeber.')];
+function apQs(){const s=rnd(4,10,.5),d1=rnd(440,560,5);return [
+ num('Eine Zeichnung hat den Maßstab 1:50. Eine Strecke misst '+nf(s,1)+' cm. Wie lang ist sie in Wirklichkeit (m)?',s*.5,.01,'m','Länge = Zeichnungsmaß × 50.'),
+ mc('Was bedeutet dieses Symbol im Anlagenbild: Kreis mit „M“?',['Messstelle','Motor','Mischer','Manometer'],1,''),
+ mc('Laut Wartungsplan: Welche Arbeit ist täglich zu erledigen?'+tbl(['Arbeit','Intervall'],[['Mischwerkzeuge auf Verschleiß prüfen','wöchentlich'],['Mischer nach Schichtende reinigen','täglich'],['Getriebeöl wechseln','jährlich'],['Silofilter abreinigen','monatlich']]),['Mischwerkzeuge prüfen','Mischer reinigen','Getriebeöl wechseln','Silofilter abreinigen'],1,''),
+ mc('Ablaufdiagramm einer Charge: Welche Komponente braucht am längsten?'+tbl(['Komponente','Start s','Ende s'],[['Sand 0/2','0','9'],['Kies 2/8','9','15'],['Zement','0','14'],['Wasser','0','11']]),['Sand 0/2','Kies 2/8','Zement','Wasser'],2,'Zement 14 s, Sand 9 s, Wasser 11 s, Kies 6 s.'),
+ mc('Bauteil: Außenwand, frei bewittert, kein Taumittel. Welche Expositionsklassen passen?',['XC1','XC4 und XF1','XD3 und XF4','X0'],1,''),
+ mc('Bauteil: befahrenes Parkdeck mit Tausalz, frei bewittert. Welche Klassen sind maßgebend?',['XC1','XC4 und XF1','XD3 und XF4','XA1'],2,''),
+ mc('Zementdatenblatt: CEM II/A-LL 42,5 N. Wofür steht „A“?',['Geringerer Anteil des zweiten Hauptbestandteils (6–20 %)','Alkaliarm','Anfangsfest','Ausland'],0,''),
+ mc('Der Konsistenzverlauf der aktuellen Charge endet deutlich höher als bei der Vorcharge. Was bedeutet das?',['Beton ist weicher','Beton ist steifer, z. B. zu wenig Wasser','Mischzeit zu lang','Wassertemperatur zu hoch'],1,''),
+ mc('Welches Dokument beschreibt den sicheren Umgang mit einer bestimmten Maschine am Arbeitsplatz?',['Lieferschein','Betriebsanweisung','Rezeptur','Tarifvertrag'],1,''),
+ mc('Mit welcher Formel bildest du in der Tabellenkalkulation den Mittelwert der Zellen B2 bis B6?',['=SUMME(B2:B6)','=MITTELWERT(B2:B6)','=MAX(B2:B6)','=ANZAHL(B2:B6)'],1,''),
+ mc('Ein rundes blaues Sicherheitszeichen ist ein …',['Verbotszeichen','Warnzeichen','Gebotszeichen','Rettungszeichen'],2,''),
+ num('Ausbreitversuch: gemessen '+d1+' mm und '+(d1+10)+' mm. Ausbreitmaß (mm)?',d1+5,5,'mm','Mittelwert der beiden Durchmesser.')]}
+function tmQs(){const L=[];
+ {const a=rnd(680,780,5),p=rnd(3,7,.1);L.push(num(`Rezeptur: ${a} kg/m³ Sand 0/2 (trocken). Die Sonde misst ${nf(p,1)} % Oberflächenfeuchte. Wie viel Wasser (kg/m³) bringt der Sand mit?`,a*p/100,.6,'kg/m³','Wasser = Trockenmasse × Feuchte.'))}
+ {const a=rnd(680,780,5),p=rnd(3,7,.1);L.push(num(`${a} kg/m³ Sand trocken bei ${nf(p,1)} % Feuchte. Welche Nassmasse (kg/m³) muss die Waage dosieren?`,a*(1+p/100),.6,'kg/m³','Nassmasse = Trockenmasse × (1 + Feuchte).'))}
+ {const z=rnd(280,380,10),w=rnd(150,190,5);L.push(num(`Zement ${z} kg/m³, wirksames Wasser ${w} kg/m³. w/z-Wert? (2 Nachkommastellen)`,w/z,.006,'','w/z = w ÷ z.'))}
+ {const z=rnd(280,380,10),wz=pick([.45,.5,.55,.6]);L.push(num(`Höchstzulässiger w/z-Wert ${nf(wz,2)}, Zement ${z} kg/m³. Wie viel wirksames Wasser (kg/m³) ist höchstens erlaubt?`,z*wz,.6,'kg/m³',''))}
+ {const v=rnd(4,15,.5),m=pick([2.5,3]);const n=Math.ceil(v/m-1e-9);L.push(num(`Auftrag ${nf(v,1)} m³, Mischer ${nf(m,1)} m³ Nutzinhalt. Wie viele Chargen sind mindestens nötig?`,n,0,'Chargen','Aufrunden, dann gleich große Chargen bilden.'))}
+ {const s=rnd(900,1100,1),i=s+rnd(-40,40,1);L.push(num(`Sollwert Zement ${s} kg, Istwert ${i} kg. Abweichung in %? (Vorzeichen beachten, 1 Nachkommastelle)`,(i-s)/s*100,.06,'%','(Ist − Soll) ÷ Soll × 100.'))}
+ {const z=rnd(300,380,10),w=rnd(160,185,5),fm=rnd(2,4,.1),air=15;const vg=1000-z/3.1-w-fm/1.07-air;L.push(num(`Stoffraumrechnung für 1 m³: Zement ${z} kg (3,1 kg/dm³), Wasser ${w} kg, Fließmittel ${nf(fm,1)} kg (1,07 kg/dm³), Luft 15 dm³. Welches Volumen (dm³) bleibt für die Gesteinskörnung?`,vg,1.5,'dm³','1000 − Σ Volumina.'))}
+ {const vg=rnd(660,720,1);L.push(num(`Für die Gesteinskörnung stehen ${vg} dm³ zur Verfügung, Kornrohdichte 2,65 kg/dm³. Masse (kg)?`,vg*2.65,3,'kg',''))}
+ {const p=rnd(30,60,5),c=9,u=rnd(50,90,5);const n=Math.ceil(u/(c/p*60)-1e-9);L.push(num(`Die Pumpe fördert ${p} m³/h. Fahrmischer fassen ${c} m³, ein Umlauf dauert ${u} min. Wie viele Fahrmischer braucht man für ununterbrochenes Pumpen?`,n,0,'Fahrzeuge',`Ein Fahrzeug reicht ${nf(c/p*60,1)} min; Umlauf ÷ diese Zeit, aufrunden.`))}
+ {const t=rnd(25,60,1),z=rnd(280,380,10);L.push(num(`Im Silo liegen ${t} t Zement. Rezeptur ${z} kg/m³. Wie viele m³ Beton reichen noch? (ganze m³, abrunden)`,Math.floor(t*1000/z),0,'m³',''))}
+ {const z=330,g=1850,w=170,tz=rnd(30,45,1),tg=rnd(-2,8,1),tw=pick([10,45]);const T=(.84*(z*tz+g*tg)+4.19*w*tw)/(.84*(z+g)+4.19*w);L.push(num(`Frischbetontemperatur: Zement ${z} kg mit ${tz} °C, Gestein ${g} kg mit ${tg} °C, Wasser ${w} kg mit ${tw} °C. c(Zement, Gestein) = 0,84 kJ/(kg·K), c(Wasser) = 4,19 kJ/(kg·K). T in °C? (1 Nachkommastelle)`,T,.15,'°C','Mischungsregel: Σ(m·c·T) ÷ Σ(m·c).'))}
+ {const m1=rnd(4.2,4.8,.01),m2=m1+rnd(18.6,19.6,.01);L.push(num(`Rohdichteprüfung: Behälter 8,0 l leer ${nf(m1,2)} kg, gefüllt ${nf(m2,2)} kg. Frischbetonrohdichte (kg/m³)?`,(m2-m1)/8*1000,5,'kg/m³','(m gefüllt − m leer) ÷ Volumen.'))}
+ return shuffle(L).slice(0,10)}
+function ap3Qs(){const d1=rnd(470,530,5),d2=d1+rnd(-20,20,5),am=Math.round((d1+d2)/2/10)*10,m1=rnd(4.3,4.7,.01),m2=m1+rnd(18.8,19.4,.01),T=rnd(4,12,.1);return [
+ mc('Wie wird eine Frischbetonprobe am Fahrmischer genommen?',['Aus dem ersten Schwall','Aus dem Hauptstrom, nicht aus dem ersten und letzten Teil der Ladung','Aus dem Rest in der Trommel','Von der Oberfläche im Bauteil'],1,''),
+ num(`Ausbreitversuch: Durchmesser ${d1} mm und ${d2} mm. Ausbreitmaß, auf 10 mm gerundet?`,am,5,'mm',''),
+ mc(`Ausbreitmaß ${am} mm, bestellt F4. Ist die Konsistenz in Ordnung?`,['Ja','Nein'],am>=490&&am<=550?0:1,'F4: 490–550 mm.'),
+ num(`Rohdichte: Behälter 8,0 l leer ${nf(m1,2)} kg, gefüllt ${nf(m2,2)} kg. Ergebnis (kg/m³)?`,(m2-m1)/8*1000,5,'kg/m³',''),
+ mc(`Frischbetontemperatur ${nf(T,1)} °C bei −2 °C Lufttemperatur. Bewertung?`,['in Ordnung','zu kalt, Beton darf so nicht eingebaut werden'],T>=5?0:1,'Mindestens +5 °C.'),
+ mc('Wie werden Probewürfel bis zur Prüfung gelagert?',['Im Freien neben dem Bauteil','24 h in der Form, dann bei 20 ± 2 °C unter Wasser oder in feuchter Luft','Im Trockenschrank bei 105 °C','Im Kühlschrank'],1,''),
+ mc('Was gehört unbedingt ins Prüfprotokoll?',['Nur das Ergebnis','Lieferschein-Nr., Uhrzeit, Ort, Prüfer, Messwerte und Ergebnis','Die Telefonnummer des Fahrers','Das Wetter der Vorwoche'],1,'')]}
+const AP4=['Mischer leerfahren und reinigen','Hauptschalter aus, Antrieb freischalten','Mit persönlichem Schloss gegen Wiedereinschalten sichern','Stillstand und Spannungsfreiheit prüfen','Befahrerlaubnis einholen, Sicherungsposten stellen','Verschlissene Mischschaufeln demontieren','Neue Schaufeln montieren, Spaltmaß nach Herstellerangabe einstellen','Schrauben mit vorgeschriebenem Drehmoment anziehen','Werkzeug entfernen, Mischer verlassen, Abmeldung','Sicherung aufheben, Probelauf, Arbeit dokumentieren'];
+const PSO=['Auftrag freigeben, Sollwerte an Waagen übertragen','Komponenten grob und fein dosieren','Waagen beruhigen, Istwerte erfassen','Mischer leer und Klappe zu prüfen, Waagen entleeren','Mindestmischzeit abwarten','Fahrzeug in Ladeposition, Trommel dreht: Entleerklappe öffnen','Klappe schließen, Charge protokollieren','Nach letzter Charge Lieferschein drucken'];
+const PSV=[['Fahrmischer in Ladeposition gemeldet',1],['Mindestmischzeit abgelaufen',1],['Kein Not-Aus aktiv',1],['Fahrer meldet: Trommel dreht',1],['Zementwaage ist leer',0],['Wassertank ist voll',0]];
+const EXAMS={
+ tech:{n:'Technologie',min:120,make:()=>shuffle(QT).slice(0,25),txt:'Arbeitssicherheit, Umweltschutz, Energie; Transportbeton und Werkfrischmörtel; Mess-, Steuer-, Regel- und Prozessleittechnik; Aufbau von Mischanlagen; Prüftechniken; Disposition.'},
+ plan:{n:'Arbeitsplanung',min:90,make:()=>apQs(),txt:'Skizzen, Zeichnungen, Tabellen, Diagramme und Pläne lesen; technische Daten auswerten; Datenverarbeitung.'},
+ math:{n:'Technische Mathematik',min:90,make:()=>tmQs(),txt:'Mischungen und Dosierungen berechnen, physikalische und technische Größen, Produktionsdaten auswerten. Zahlenwerte bei jedem Start neu.'},
+ wiso:{n:'Wirtschafts- und Sozialkunde',min:60,make:()=>shuffle(QW).slice(0,12),txt:'Berufsausbildung, Arbeits- und Sozialrecht, Mitbestimmung, Tarifwesen.'},
+ ps:{n:'Prüfungsstück: Steuerungsablauf Mischanlage',min:45,prac:true,make:()=>[{type:'order',q:'Bringe die Schrittkette einer Charge in die richtige Reihenfolge.',items:PSO,ex:'So arbeitet eine Chargensteuerung mit Vorabdosierung.'},{type:'multi',q:'Welche Bedingungen muss die Steuerung prüfen, bevor sie die Entleerklappe des Mischers öffnet? (Mehrfachauswahl)',opts:PSV.map(x=>x[0]),a:PSV.map(x=>x[1]),ex:'Waagen- und Tankzustände sind für die Mischerentleerung ohne Bedeutung.'}],txt:'Schrittkette und Verriegelungen einer Chargensteuerung festlegen.'},
+ ap1:{n:'Arbeitsprobe 1: Anlage einstellen und in Betrieb nehmen',sim:true,txt:'Einen Auftrag im Handbetrieb fahren: Silo zuordnen, Feuchte prüfen, alle Chargen in Toleranz herstellen und verladen.'},
+ ap2:{n:'Arbeitsprobe 2: Fehlersuche',sim:true,txt:'Automatikbetrieb mit Störungen. Die Meldungen zeigen nur Symptome: Wähle die richtige Maßnahme. Jede Fehldiagnose kostet 20 Punkte.'},
+ ap3:{n:'Arbeitsprobe 3: Probenahme, Prüfen, Dokumentieren',min:40,prac:true,make:()=>ap3Qs(),txt:'Frischbetonprüfung am Fahrmischer: Probenahme, Ausbreitmaß, Rohdichte, Temperatur, Lagerung, Protokoll.'},
+ ap4:{n:'Arbeitsprobe 4: Instandsetzen einer mechanischen Baugruppe',min:30,prac:true,make:()=>[{type:'order',q:'Mischschaufeln im Doppelwellenmischer tauschen: Bringe die Arbeitsschritte in die richtige Reihenfolge.',items:AP4,ex:'Sicherheit zuerst: freischalten, sichern, prüfen, Erlaubnis, dann erst einsteigen.'}],txt:'Arbeitsschritte zum Tausch verschlissener Mischschaufeln sicher planen.'}};
+let XR={};try{XR=JSON.parse(localStorage.getItem('tbsim-pruefung')||'{}')}catch(e){XR={}}
+const saveXR=()=>{try{localStorage.setItem('tbsim-pruefung',JSON.stringify(XR))}catch(e){}};
+const note=p=>p>=92?['sehr gut',1]:p>=81?['gut',2]:p>=67?['befriedigend',3]:p>=50?['ausreichend',4]:p>=30?['mangelhaft',5]:['ungenügend',6];
+function renderExam(){const card=k=>{const e=EXAMS[k],r=XR[k];return `<div class="card xc"><h3>${e.n}</h3><p>${e.txt}</p><p>${e.min?`${e.min} min`:'im Simulator'}${k==='tech'?' · zählt doppelt':''}</p><div class="res">${r?`${r.p} Punkte · ${note(r.p)[0]} <small>${r.at}</small>`:'<small>noch nicht abgelegt</small>'}</div><button type="button" class="pri" data-x="${k}">${r?'Erneut ablegen':'Prüfung starten'}</button></div>`};
+ $('xWrit').innerHTML=['tech','plan','math','wiso'].map(card).join('');$('xPrac').innerHTML=['ps','ap1','ap2','ap3','ap4'].map(card).join('');
+ const g=k=>XR[k]?XR[k].p:null,aps=['ap1','ap2','ap3','ap4'].map(g),ws=['tech','plan','math','wiso'].map(g);
+ const fert=g('ps')!=null&&aps.every(x=>x!=null)?Math.round(.4*g('ps')+.6*aps.reduce((a,b)=>a+b,0)/4):null;
+ const kenn=ws.every(x=>x!=null)?Math.round((2*ws[0]+ws[1]+ws[2]+ws[3])/5):null;
+ const ok=fert!=null&&kenn!=null?fert>=50&&kenn>=50&&ws[0]>=50:null;
+ $('xSum').innerHTML=`<div><span>Fertigkeitsprüfung</span><b>${fert??'–'}</b><span>${fert!=null?note(fert)[0]:'Prüfungsstück 40 %, Arbeitsproben 60 %'}</span></div><div><span>Kenntnisprüfung</span><b>${kenn??'–'}</b><span>${kenn!=null?note(kenn)[0]:'Technologie zählt doppelt'}</span></div><div><span>Technologie</span><b>${g('tech')??'–'}</b><span>${g('tech')!=null?note(g('tech'))[0]:'muss mindestens ausreichend sein'}</span></div><div><span>Ergebnis</span><b class="${ok==null?'':ok?'pass':'fail'}">${ok==null?'offen':ok?'bestanden':'nicht bestanden'}</b><span>${ok===false?'Mündliche Ergänzungsprüfung prüfen':'&nbsp;'}</span></div>`;
+ $('xRule').textContent='Bestanden bei mindestens „ausreichend“ (50 Punkte) in der Fertigkeitsprüfung, in der Kenntnisprüfung und im Fach Technologie. Notenschlüssel: 92–100 sehr gut, 81–91 gut, 67–80 befriedigend, 50–66 ausreichend, 30–49 mangelhaft, 0–29 ungenügend. Ergebnisse bleiben in diesem Browser gespeichert.'}
+$('xReset').onclick=()=>{XR={};saveXR();renderExam()};
+let XM=null;
+function setResult(k,p){XR[k]={p:Math.max(0,Math.min(100,Math.round(p))),at:today+' '+hms(S.clock).slice(0,5)};saveXR();renderExam()}
+$('xWrit').onclick=$('xPrac').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;if(EXAMS[k].sim)return startAP(k);openExam(k)};
+function openExam(k){const e=EXAMS[k];XM={k,qs:e.make(),ans:[],i:0,end:Date.now()+e.min*60e3,done:false};XM.qs.forEach((q,i)=>{if(q.type==='order')XM.ans[i]=shuffle(q.items.map((_,j)=>j));if(q.type==='multi')XM.ans[i]=q.opts.map(()=>0)});
+ $('exam').hidden=false;document.body.style.overflow='hidden';drawExam()}
+function closeExam(){$('exam').hidden=true;document.body.style.overflow='';XM=null}
+function scoreQ(q,a){if(q.type==='mc')return a===q.a?1:0;if(q.type==='num'){const v=parseFloat(String(a??'').replace(',','.'));return isFinite(v)&&Math.abs(v-q.a)<=Math.max(q.tol,1e-9)?1:0}
+ if(q.type==='multi')return a.reduce((s,x,i)=>s+(x===q.a[i]?1:0),0)/q.a.length;
+ if(q.type==='order'){let c=0;for(let i=0;i<a.length-1;i++)if(a[i+1]===a[i]+1)c++;return (c+(a[0]===0?1:0))/a.length}return 0}
+function fmtA(q){if(q.type==='mc')return q.opts[q.a];if(q.type==='num')return nf(q.a,q.a%1?(Math.abs(q.a)<10?2:1):0)+' '+(q.unit||'');if(q.type==='multi')return q.opts.filter((_,i)=>q.a[i]).join(' · ');return q.items.join(' → ')}
+function drawExam(){const e=EXAMS[XM.k],q=XM.qs[XM.i],a=XM.ans[XM.i];
+ $('xTitle').textContent=e.n;
+ if(XM.done){const pts=XM.qs.map((q,i)=>scoreQ(q,XM.ans[i])),p=Math.round(pts.reduce((s,x)=>s+x,0)/pts.length*100);
+  $('xBody').innerHTML=`<div class="card"><h2>${p} Punkte · ${note(p)[0]}</h2><p>${pts.filter(x=>x===1).length} von ${pts.length} Aufgaben vollständig richtig.</p><button type="button" class="pri" data-xn="close">Zurück zur Übersicht</button></div>`+XM.qs.map((q,i)=>`<div class="rv ${pts[i]===1?'ok':'no'}"><p><b>${i+1}.</b> ${q.q}</p><p>Richtig: <b>${esc(fmtA(q))}</b>${pts[i]<1&&pts[i]>0?` · teilweise (${Math.round(pts[i]*100)} %)`:''}</p>${q.ex?`<p style="color:var(--mut)">${q.ex}</p>`:''}</div>`).join('');return}
+ let h=`<div class="qn">${XM.qs.map((_,i)=>`<button type="button" data-xi="${i}" class="${i===XM.i?'cur':''} ${XM.ans[i]!=null&&XM.ans[i]!==''?'ans':''}">${i+1}</button>`).join('')}</div><div class="qq"><p class="t">${XM.i+1}. ${q.q}</p>`;
+ if(q.type==='mc')h+=`<div class="qo">${q.opts.map((o,j)=>`<button type="button" data-xa="${j}" aria-pressed="${a===j}">${o}</button>`).join('')}</div>`;
+ if(q.type==='multi')h+=`<div class="qo">${q.opts.map((o,j)=>`<button type="button" data-xm="${j}" aria-pressed="${!!a[j]}">${a[j]?'☑':'☐'} ${o}</button>`).join('')}</div>`;
+ if(q.type==='num')h+=`<div class="qnum"><input id="xNum" inputmode="decimal" value="${esc(a??'')}" aria-label="Antwort"><span>${q.unit||''}</span></div>`;
+ if(q.type==='order')h+=`<div class="qord">${a.map((j,p)=>`<div><b>${p+1}.</b><span>${q.items[j]}</span><button type="button" data-xu="${p}" ${p?'':'disabled'} aria-label="nach oben">▲</button><button type="button" data-xd="${p}" ${p<a.length-1?'':'disabled'} aria-label="nach unten">▼</button></div>`).join('')}</div>`;
+ h+=`</div><div class="xnav"><button type="button" data-xn="prev" ${XM.i?'':'disabled'}>Zurück</button><button type="button" data-xn="next" ${XM.i<XM.qs.length-1?'':'disabled'}>Weiter</button></div><p style="margin-top:20px"><button type="button" class="dng" data-xn="submit" style="width:100%">Prüfung abgeben</button></p>`;
+ $('xBody').innerHTML=h;const n=$('xNum');if(n)n.oninput=()=>{XM.ans[XM.i]=n.value}}
+$('xBody').onclick=e=>{const b=e.target.closest('button');if(!b||!XM)return;const q=XM.qs[XM.i],d=b.dataset;
+ if(d.xn==='close'){closeExam();return}if(d.xn==='prev')XM.i--;else if(d.xn==='next')XM.i++;else if(d.xn==='submit'){finishExam();return}
+ else if(d.xi!=null)XM.i=+d.xi;else if(d.xa!=null)XM.ans[XM.i]=+d.xa;else if(d.xm!=null){XM.ans[XM.i][+d.xm]=XM.ans[XM.i][+d.xm]?0:1}
+ else if(d.xu!=null||d.xd!=null){const a=XM.ans[XM.i],p=+(d.xu??d.xd),t=d.xu!=null?p-1:p+1;[a[p],a[t]]=[a[t],a[p]]}drawExam()};
+function finishExam(){if(!XM||XM.done)return;XM.done=true;const pts=XM.qs.map((q,i)=>scoreQ(q,XM.ans[i]));setResult(XM.k,pts.reduce((s,x)=>s+x,0)/pts.length*100);$('exam').scrollTop=0;drawExam()}
+$('xClose').onclick=()=>{if(XM&&!XM.done&&!confirmLeave())return;closeExam()};
+function confirmLeave(){const b=$('xClose');if(b.dataset.c==='1'){b.dataset.c='';return true}b.dataset.c='1';b.textContent='Wirklich abbrechen?';setTimeout(()=>{b.dataset.c='';b.textContent='Abbrechen'},3000);return false}
+setInterval(()=>{if(!XM||XM.done)return;const r=Math.max(0,XM.end-Date.now());$('xTime').textContent=`${String(Math.floor(r/60e3)).padStart(2,'0')}:${String(Math.floor(r/1e3)%60).padStart(2,'0')} min`;if(r<=0)finishExam()},500);
+// Arbeitsproben im Simulator
+function startAP(k){if(S.ord){log('Erst den laufenden Auftrag beenden.','al');go('prozess');return}
+ const open=ORD.filter(o=>o.st==='offen'&&o.v<=7);if(!open.length){log('Keine passenden offenen Aufträge mehr. Neuen Auftrag anlegen.','al');return}
+ const o=pick(open);fillOrdSel();$('iOrd').value=o.id;fillFz(true);$('iSilo').value='';
+ if(k==='ap1'){setMode('hand');setDis(false)}else{setMode('auto');setDis(true)}
+ S.exam={ap:k,wrong:0};go('prozess');
+ log(`${EXAMS[k].n}: Auftrag ${o.id} ist geladen. ${k==='ap1'?'Silo zuordnen, Feuchte prüfen, Produktion im Handbetrieb starten.':'Silo zuordnen und Produktion starten. Störungen anhand der Symptome beheben.'}`,'op');renderAPBanner()}
+function renderAPBanner(){const b=$('apBan');if(!b)return;b.hidden=!S.exam;if(S.exam)b.innerHTML=`<b>${EXAMS[S.exam.ap].n}</b> läuft. ${S.exam.ap==='ap2'?`Fehldiagnosen: ${S.exam.wrong}`:'Bewertet wird das Ergebnis des Lieferscheins.'}`}
+function apDone(sc){const x=S.exam;if(!x)return;let p=sc;if(x.ap==='ap2')p=Math.max(0,100-20*x.wrong)*(sc>=80?1:.8);setResult(x.ap,p);log(`${EXAMS[x.ap].n} abgeschlossen: ${Math.round(p)} Punkte (${note(Math.round(p))[0]})`,'op');S.exam=null;renderAPBanner()}
+const SYM={bridge:'Zementwaage: Gewicht steigt nicht, Schnecke läuft',belt:'Wiegeband M-110 steht, Meldung Bandüberwachung',gate:'Zuschlagwaage: Gewicht steigt nach dem Abschalten weiter',tare:'Zementwaage zeigt nach dem Entleeren über 20 kg',flap:'Entleerung angefordert, Endlage „Klappe offen“ fehlt',pump:'Wasserwaage füllt sehr langsam, Pumpe läuft',estop:'Alle Antriebe aus, Not-Aus-Kreis unterbrochen',motor:'Mischer M-202 aus, Meldung Motorschutz',probe:'Feuchtemesswert ungültig',truck:'Mischer entleerbereit, Fahrzeug nicht in Position',drum:'Fahrer meldet Störung am Fahrzeug'};
+
+fillOrdSel();fillFz(true);renderFleet();renderWx();renderProto();renderExam();route();log('Leitrechner bereit.');
 let cd=0;function tick(t){const real=Math.min(.1,(t-last)/1000);last=t;step(real*S.speed);render();cd+=real;if(cd>.25){cd=0;drawCharts()}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 }
