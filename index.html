@@ -73,6 +73,12 @@ svg .gauge{fill:#1b232b;stroke:#111;stroke-width:1}svg .esb{display:none}svg .es
 :root{--wall:light-dark(#d5dbe0,#26303a);--wall2:light-dark(#c2c9cf,#1e262f)}
 svg #ampR{fill:#3b1412}svg #ampR.on{fill:#ff3b30;filter:drop-shadow(0 0 6px #ff3b30)}svg #ampG{fill:#0f2d1b}svg #ampG.on{fill:#21e070;filter:drop-shadow(0 0 6px #21e070)}
 [hidden]{display:none!important}svg .mat{opacity:0}svg .on.mat{opacity:1}
+.hp{padding:8px 6px 4px;display:grid;gap:8px}.hph{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.hph b{font:700 16px B612,sans-serif}.hph span{font-size:13px;color:var(--mut)}
+.hgt{font:700 12px B612,sans-serif;color:var(--mut);margin:2px 0 2px}.hts{display:grid;gap:0}
+.ht{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) minmax(90px,1.1fr) auto;gap:4px 10px;align-items:center;padding:5px 6px;border-bottom:1px solid var(--ln);border-left:4px solid transparent}.ht.run{border-left-color:var(--run);background:light-dark(#eaf7ef,#12301f)}
+.hn{font-weight:600;font-size:14px;line-height:1.2}.hn small{font-weight:400;color:var(--mut);display:block}.hv{font-size:13px;text-align:right}.ht .bar{grid-column:auto}.hb{display:flex;gap:4px}.hb button{min-height:42px;min-width:54px;padding:0 6px;font-size:14px}
+@media(max-width:760px){.ht{grid-template-columns:minmax(0,1fr) auto}.ht .bar{grid-column:1/-1}.hb{grid-column:1/-1}.hb button{flex:1}}
+.hacts{display:flex;gap:8px;padding:6px}.hacts button{flex:1}
 .msg{display:flex;gap:10px;align-items:center;padding:8px 8px 2px;font-size:14px}.msg span{flex:1}.msg .al{color:var(--bad);font-weight:700}.msg button{min-height:38px}
 .fp{position:absolute;z-index:5;width:270px;background:var(--pan);border:2px solid var(--ink);box-shadow:0 10px 30px #0006;border-radius:8px;overflow:hidden}
 .fp header{display:flex;justify-content:space-between;align-items:center;background:var(--bar);color:#fff;padding:4px 4px 4px 12px;font:700 15px B612,sans-serif}
@@ -83,6 +89,7 @@ svg #ampR{fill:#3b1412}svg #ampR.on{fill:#ff3b30;filter:drop-shadow(0 0 6px #ff3
 <div class="pgrid">
 <div class="dwg" id="dwg">
 <div class="scroll"><svg id="plant" viewBox="0 0 1740 800" role="img" aria-label="Seitenansicht der Mischanlage"></svg></div>
+<div class="hp" id="hp"><div class="hph"><b>Handpult</b><span>Auftrag starten, dann erscheinen hier die Dosiertasten.</span></div></div><div class="hacts" id="hacts"><button id="bMix" type="button" class="big2" disabled>Waagen entleeren</button><button id="bOut" type="button" class="big2" disabled>Mischer entleeren</button></div>
 <div class="msg"><b>Meldung</b><span id="lastMsg">Leitrechner bereit.</span><button id="bAck" type="button">Quittieren</button></div>
 <div class="fp" id="fp" hidden></div>
 </div>
@@ -104,7 +111,7 @@ svg #ampR{fill:#3b1412}svg #ampR.on{fill:#ff3b30;filter:drop-shadow(0 0 6px #ff3
 .sr .bt{grid-column:1/-1;display:flex;gap:4px}.sr .bt button{flex:1;min-height:42px;font-size:14px;padding:0 4px}
 .ph{display:flex;justify-content:space-between;font:700 15px B612,sans-serif;margin-bottom:8px}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.stat div{background:var(--pan2);border-radius:6px;padding:4px 8px}.stat span{display:block;font-size:12px;color:var(--mut)}.stat b{font:700 15px B612,sans-serif}
-.flt{display:grid;gap:6px;padding:8px;border:1.5px solid var(--bad);border-radius:6px;font-size:14px}.flt button{min-height:44px}
+.flt{display:grid;gap:6px;padding:8px;border:1.5px solid var(--bad);border-radius:6px;font-size:14px}.flt button{min-height:44px}.flt .fq{font-weight:700;margin-top:2px}.flt button.no{text-decoration:line-through;opacity:.55}.flt .fw{font-size:13px;color:var(--bad)}
 .fleet{display:grid;gap:4px}.fz{display:grid;grid-template-columns:4.2em 3.6em minmax(0,1fr);gap:6px;font-size:13px;padding:5px 8px;border-radius:6px;background:var(--pan2);align-items:center}.fz b{font-family:B612,sans-serif}
 .fz.bereit{border-left:4px solid var(--run)}.fz.unterwegs{border-left:4px solid var(--mut);color:var(--mut)}.fz.laden,.fz.einfahrt,.fz.ausfahrt{border-left:4px solid var(--agg)}
 .wx{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}.wx b{color:var(--ink)}
@@ -115,7 +122,7 @@ svg #ampR{fill:#3b1412}svg #ampR.on{fill:#ff3b30;filter:drop-shadow(0 0 6px #ff3
 <div class="ph"><span id="sPh">Bereit</span><span id="sCh">–</span><select id="iSpd" aria-label="Tempo" style="width:auto;min-height:30px;border:0;padding:0;background:transparent;font:700 15px B612"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
 <div class="stat"><div><span>Waagen</span><b id="sSc">–</b></div><div><span>Mischer</span><b id="sMx">–</b></div></div>
 <div class="sc" id="rows"><span style="color:var(--mut)">Waagen inaktiv</span></div>
-<div class="stack" style="margin-top:10px"><button id="bMix" type="button" class="big2" disabled>Waagen entleeren</button><button id="bOut" type="button" class="big2" disabled>Mischer entleeren</button></div>
+
 </div>
 <div class="card stack" id="fltCard" hidden>
 <h3 style="color:var(--bad)">Aktive Störungen</h3>
@@ -155,7 +162,7 @@ td.bad{color:var(--bad);font-weight:700}td.good{color:var(--run)}
 <div class="card"><h3>Ablaufdiagramm · s</h3><div class="fig"><svg id="chA"></svg></div></div>
 </div>
 <div class="card" style="margin-top:10px"><h3 style="font:700 15px B612">Chargenprotokoll</h3>
-<div class="scroll"><table style="min-width:760px"><thead><tr><th>Charge</th><th class="r">Zement kg</th><th class="r">Wasser wirks. kg</th><th class="r">Gesteinsk. trocken kg</th><th class="r">FM kg</th><th class="r">w/z</th><th class="r">Mischzeit</th><th class="r">Ausbreitmaß</th><th class="r">Temp.</th><th>Ergebnis</th></tr></thead><tbody id="pBody"></tbody></table></div></div>
+<div class="scroll"><table style="min-width:760px"><thead><tr><th>Charge</th><th class="r">Zement kg</th><th class="r">Wasser wirks. kg</th><th class="r">Gesteinsk. trocken kg</th><th class="r">Zusatzmittel kg</th><th class="r">w/z</th><th class="r">Mischzeit</th><th class="r">Ausbreitmaß</th><th class="r">Luft</th><th class="r">Temp.</th><th>Ergebnis</th></tr></thead><tbody id="pBody"></tbody></table></div></div>
 </section>
 
 <style>
@@ -185,6 +192,10 @@ h4{margin:14px 0 6px;font-size:15px}
 <p style="font-size:13px;color:var(--mut)">Beispielrezepturen; Gesteinsmengen aus der Stoffraumrechnung, Grenzwerte vereinfacht nach DIN 1045-2.</p></div>
 <div class="card" id="rzDet"></div>
 </div>
+<div class="card" style="margin-top:10px"><h2>Zusatzmittel-Tanks</h2>
+<div class="scroll"><table style="min-width:620px"><thead><tr><th>Tank</th><th>Produktname</th><th>Wirkungsgruppe</th><th class="r">Dichte kg/l</th><th class="r">Impulsraster l</th></tr></thead><tbody id="zmBody"></tbody></table></div>
+<div class="acts" style="margin-top:8px"><button type="button" class="pri" id="zmSave">Speichern und neu laden</button><button type="button" id="zmReset">Standard wiederherstellen</button></div>
+<p style="font-size:13px;color:var(--mut)">Flüssigkeiten werden über Durchflusszähler im Impulsraster dosiert: Jeder Impuls entspricht dem eingestellten Volumen. Die Steuerung stoppt beim Rasterschritt, der dem Sollwert am nächsten liegt.</p></div>
 <div class="card" style="margin-top:10px"><h2>Selbstlernender Nachlauf</h2>
 <div class="scroll"><table style="min-width:540px"><thead><tr><th>Komponente</th><th class="r">Grob kg/s</th><th class="r">Fein kg/s</th><th class="r">Nachlauf gelernt</th><th class="r">Lernschritte</th></tr></thead><tbody id="nlBody"></tbody></table></div></div>
 </section>
@@ -279,7 +290,7 @@ const $=id=>document.getElementById(id);
 const nf=(v,d=0)=>(+v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SILO=['CEM I 42,5 R','CEM II/A-LL 42,5 N','CEM II/A-LL 32,5 R','CEM III/A 42,5 N','CEM II/B-S 42,5 N','CEM I 52,5 R'];
-const EX={X0:{w:null,z:0,c:8,d:'Kein Korrosions- oder Angriffsrisiko'},XC1:{w:.75,z:240,c:16,d:'Karbonatisierung, trocken oder ständig nass'},XC2:{w:.75,z:240,c:16,d:'Karbonatisierung, nass, selten trocken'},XC3:{w:.65,z:260,c:20,d:'Karbonatisierung, mäßige Feuchte'},XC4:{w:.60,z:280,c:25,d:'Karbonatisierung, wechselnd nass und trocken'},XD1:{w:.55,z:300,c:30,d:'Chloride, mäßige Feuchte'},XD2:{w:.50,z:320,c:35,d:'Chloride, nass, selten trocken'},XD3:{w:.45,z:320,c:35,d:'Chloride, wechselnd nass und trocken'},XF1:{w:.60,z:280,c:25,d:'Frost ohne Taumittel, mäßige Wassersättigung'},XA1:{w:.60,z:280,c:25,d:'Chemisch schwach angreifende Umgebung'},XA2:{w:.50,z:320,c:35,d:'Chemisch mäßig angreifende Umgebung'}};
+const EX={X0:{w:null,z:0,c:8,d:'Kein Korrosions- oder Angriffsrisiko'},XC1:{w:.75,z:240,c:16,d:'Karbonatisierung, trocken oder ständig nass'},XC2:{w:.75,z:240,c:16,d:'Karbonatisierung, nass, selten trocken'},XC3:{w:.65,z:260,c:20,d:'Karbonatisierung, mäßige Feuchte'},XC4:{w:.60,z:280,c:25,d:'Karbonatisierung, wechselnd nass und trocken'},XD1:{w:.55,z:300,c:30,d:'Chloride, mäßige Feuchte'},XD2:{w:.50,z:320,c:35,d:'Chloride, nass, selten trocken'},XD3:{w:.45,z:320,c:35,d:'Chloride, wechselnd nass und trocken'},XF1:{w:.60,z:280,c:25,d:'Frost ohne Taumittel, mäßige Wassersättigung'},XF2:{w:.55,z:300,c:25,d:'Frost mit Taumittel, mäßige Wassersättigung (mit LP)'},XF4:{w:.50,z:320,c:30,d:'Frost mit Taumittel, hohe Wassersättigung (mit LP)'},XA1:{w:.60,z:280,c:25,d:'Chemisch schwach angreifende Umgebung'},XA2:{w:.50,z:320,c:35,d:'Chemisch mäßig angreifende Umgebung'}};
 const KO={F2:[350,410],F3:[420,480],F4:[490,550],F5:[560,620]};
 const WK={WO:'trocken, z. B. Innenbauteile',WF:'häufig feucht, z. B. Außenbauteile',WA:'feucht mit Alkalizufuhr von außen'};
 const SLT={16:[.36,.26,.38,0,0,0],8:[.52,.48,0,0,0,0],P:[.40,.25,.35,0,0,0],S16:[.36,0,0,.26,.38,0],KS16:[.36,.26,0,0,.38,0],S22:[.32,.20,0,0,.22,.26]};
@@ -294,26 +305,32 @@ const RZ=[
  ['c30p','C30/37',['XC4','XF1'],'F5',16,0,350,180,3.2,'Pumpbeton für Decken und Wände','WF',45,'P'],
  ['c30','C30/37',['XD1'],'F4',16,0,340,170,2.7,'Tiefgaragenwände, Parkdecks innen','WF',30,'16'],
  ['c35a','C35/45',['XD2','XA2'],'F4',16,3,360,170,3.2,'Abwasserbauwerke, Becken','WA',45,'16'],
- ['c35','C35/45',['XD3'],'F5',16,0,380,160,3.8,'Stützwände im Spritzwasserbereich von Straßen','WA',45,'16'],
+ ['c35','C35/45',['XD3'],'F5',16,0,380,160,3.8,'Stützwände im Spritzwasserbereich von Straßen','WA',45,'16',{vz:1.1}],
  ['c40','C40/50',['XC4','XD3'],'F5',16,5,400,160,4.4,'Fertigteile mit hoher Frühfestigkeit, Splitt','WF',45,'S16'],
  ['c25h','C25/30',['XC2','XA1'],'F3',16,3,300,175,1.2,'Grundwasserberührte Bauteile, Hochofenzement','WA',30,'16'],
  ['c30s','C30/37',['XC4','XF1'],'F4',16,4,330,170,2.6,'Sichtbetonwände mit Splitt 8/16','WF',45,'KS16'],
- ['c30m','C30/37',['XC4','XF1'],'F3',22,3,320,165,2.0,'Massige Fundamentplatten, wenig Hydratationswärme','WF',30,'S22'],
- ['c45','C45/55',['XC4','XD3','XF1'],'F5',16,5,420,155,5.0,'Hochfeste Fertigteile, Spannbetonbinder','WF',60,'S16']];
-const R={};RZ.forEach(([id,fk,ex,ko,gk,cem,z,w,fm,use,wk,mt,sl])=>{const air=gk===8?20:15,vagg=1000-z/3.1-w-fm/1.07-air,tot=vagg*2.65,
+ ['c30m','C30/37',['XC4','XF1'],'F3',22,3,320,165,2.0,'Massige Fundamentplatten, wenig Hydratationswärme','WF',30,'S22',{vz:1.0}],
+ ['c45','C45/55',['XC4','XD3','XF1'],'F5',16,5,420,155,5.0,'Hochfeste Fertigteile, Spannbetonbinder','WF',60,'S16'],
+ ['c30lp','C30/37',['XC4','XD1','XF4'],'F3',16,0,340,153,1.7,'Rampen und Hofflächen mit Tausalz, Luftporenbeton','WF',45,'16',{lp:.5}]];
+const ZMDEF=[{k:'fm',n:'Fließmittel',typ:'FM',rho:1.06,ras:.05},{k:'bv',n:'Betonverflüssiger',typ:'BV',rho:1.15,ras:.05},{k:'lp',n:'LP 2000',typ:'LP',rho:1.01,ras:.02},{k:'vz',n:'RC 671',typ:'VZ',rho:1.10,ras:.05}];
+const ZMTYP={FM:'Fließmittel',BV:'Betonverflüssiger',LP:'Luftporenbildner',VZ:'Verzögerer',BE:'Beschleuniger',DM:'Dichtungsmittel'};
+let ZM=ZMDEF.map(z=>({...z}));try{const sv=JSON.parse(localStorage.getItem('tbsim-zm')||'null');if(Array.isArray(sv))sv.forEach((x,i)=>{if(ZM[i]&&x)Object.assign(ZM[i],{n:String(x.n||ZM[i].n).slice(0,30),typ:ZMTYP[x.typ]?x.typ:ZM[i].typ,rho:Math.min(2,Math.max(.8,+x.rho||ZM[i].rho)),ras:Math.min(1,Math.max(.01,+x.ras||ZM[i].ras))})})}catch(e){}
+const ZMK=ZMDEF.map(z=>z.k);
+const R={};RZ.forEach(([id,fk,ex,ko,gk,cem,z,w,fm,use,wk,mt,sl,zo])=>{const zm=fm>=1.5?{fm}:{bv:Math.round(z*.003*10)/10};Object.assign(zm,zo||{});
+ const air=zm.lp?45:gk===8?20:15,vzm=ZMK.reduce((s,k)=>s+(zm[k]||0)/ZM.find(x=>x.k===k).rho,0),vagg=1000-z/3.1-w-vzm-air,tot=vagg*2.65,
  ws=ex.map(e=>EX[e].w).filter(x=>x!=null),lim={w:ws.length?Math.min(...ws):null,z:Math.max(...ex.map(e=>EX[e].z)),c:Math.max(...ex.map(e=>EX[e].c))};
- R[id]={id,fk,ex,exn:ex.join(', '),n:`${fk} ${ex.join('/')} ${ko} GK${gk}`,ko,gk,cem,z,w,fm,use,wk,mt,sl,air,lim,am:(KO[ko][0]+KO[ko][1])/2,a:SLT[sl].map(p=>Math.round(tot*p/5)*5)}});
+ R[id]={id,fk,ex,exn:ex.join(', '),n:`${fk} ${ex.join('/')} ${ko} GK${gk}${zm.lp?' LP':''}`,ko,gk,cem,z,w,zm,use,wk,mt,sl,air,lim,am:(KO[ko][0]+KO[ko][1])/2,a:SLT[sl].map(p=>Math.round(tot*p/5)*5)}});
 const AGG=[['a0','Sand 0/2','0/2','Sand',.052],['a1','Kies 2/8','2/8','Kies',.024],['a2','Kies 8/16','8/16','Kies',.011],['a3','Splitt 2/8','2/8','Splitt',.020],['a4','Splitt 8/16','8/16','Splitt',.009],['a5','Splitt 16/22','16/22','Splitt',.006]];
 const AC=AGG.map((a,i)=>`var(--a${i})`);
-const C=[...AGG.map(a=>({k:a[0],n:a[1],r:300})),{k:'z',n:'Zement',r:90},{k:'w',n:'Wasser',r:45},{k:'f',n:'FM',r:.9}];
-const CN={...Object.fromEntries(AGG.map(a=>[a[0],a[1]])),z:'Zement',w:'Wasser',f:'Fließmittel'};
-const AG=AGG.map(a=>a[0]),FINE=.12,COL=['#e07a00','#0a7cff','#0f9d4a','#6a4cf5','#d02c86','#00a3a3'];
+const C=[...AGG.map(a=>({k:a[0],n:a[1],r:a[3]==='Splitt'?270:a[3]==='Sand'?220:250,s:1,d:5,td:.6})),{k:'z',n:'Zement',r:55,s:1,d:1,td:.9},{k:'w',n:'Wasser',r:12,liq:1},...ZM.map(z=>({k:z.k,n:z.n,r:.25,liq:1}))];
+const CN={...Object.fromEntries(AGG.map(a=>[a[0],a[1]])),z:'Zement',w:'Wasser',...Object.fromEntries(ZM.map(z=>[z.k,`${z.n} (${z.typ})`]))};
+const AG=AGG.map(a=>a[0]),FINE=.2,COL=['#e07a00','#0a7cff','#0f9d4a','#6a4cf5','#d02c86','#00a3a3'];
 const BF=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'short'});
 function berlin(){const p={};for(const x of BF.formatToParts(new Date()))p[x.type]=x.value;return {s:(+p.hour)*3600+(+p.minute)*60+(+p.second),tz:p.timeZoneName||''}}
 const today=new Date().toLocaleDateString('de-DE',{timeZone:'Europe/Berlin'});
 let mAct=AGG.map(a=>a[4]);const BINT=30;
 const S={phase:'idle',speed:2,clock:berlin().s,tz:berlin().tz,bins:[.62,.74,.8,.36,.82,.6],silo:[.62,.55,.8,.7,.45,.66],siloCalc:[.62,.55,.8,.7,.45,.66],truck:0,ord:null,bridge:false,alarms:0,logs:[],notes:[],curves:[],rows:[],fp:null,mode:'auto',dis:false,
- nl:Object.fromEntries(C.map(c=>[c.k,c.r*FINE*.35*.5])),nln:Object.fromEntries(C.map(c=>[c.k,0]))};
+ nl:Object.fromEntries(C.map(c=>[c.k,c.liq?1:c.r*FINE*.3])),nz:{},nln:Object.fromEntries(C.map(c=>[c.k,0]))};
 const ORD=[
  {id:'A-01',t:'06:30',k:'Hochbau Kessler GmbH',bs:'Wohnanlage Lindenweg 12, Musterhausen',bt:'Außenwände EG',s:'c25',v:3,fu:'1/2',ein:'Kübel',fz:'FM 12',fa:18,bem:'3 Probewürfel nehmen',st:'offen'},
  {id:'A-02',t:'07:15',k:'Tiefbau Arnold KG',bs:'Kanal Nordstraße, Musterhausen',bt:'Schachtsohlen S4–S6',s:'c25a',v:6,fu:'1/1',ein:'Rutsche',fz:'FM 07',fa:25,bem:'Zufahrt über Feldweg, nur 3-Achser',st:'offen'},
@@ -334,8 +351,9 @@ const ORD=[
  {id:'A-18',t:'16:20',k:'Tiefbau Arnold KG',bs:'Pumpwerk Mühlbach',bt:'Bodenplatte im Grundwasser',s:'c25h',v:4,fu:'1/1',ein:'Rutsche',fz:'FM 12',fa:21,bem:'Wasserhaltung läuft',st:'offen'},
  {id:'A-19',t:'16:45',k:'Hochbau Kessler GmbH',bs:'Rathaus-Anbau, Musterhausen',bt:'Sichtbetonwand Foyer',s:'c30s',v:6,fu:'1/2',ein:'Kübel',fz:'FM 07',fa:14,bem:'Sichtbetonklasse SB3, gleiche Rezeptur je Wand',st:'offen'},
  {id:'A-20',t:'17:10',k:'Fertigteilwerk Süd',bs:'Spannbett 1, Gewerbegebiet Süd',bt:'Spannbetonbinder SB-22',s:'c45',v:3,fu:'1/1',ein:'Kübel',fz:'FM 03',fa:6,bem:'Würfel für Frühfestigkeit nach 18 h',st:'offen'},
+ {id:'A-21',t:'17:30',k:'Gemeinde Neudorf',bs:'Bauhof, Am Sportplatz 3',bt:'Rampe Streusalzhalle',s:'c30lp',v:6,fu:'1/1',ein:'Rutsche',fz:'FM 07',fa:11,bem:'Luftgehalt vor Ort prüfen',st:'offen'},
  {id:'A-16',t:'15:30',k:'Gemeinde Neudorf',bs:'Bauhof, Am Sportplatz 3',bt:'Fundament Streusalzhalle',s:'c30',v:5,fu:'1/1',ein:'Kübel',fz:'FM 07',fa:11,bem:'Lieferschein an Bauamt',st:'offen'}];
-let last=performance.now(),seq=21;
+let last=performance.now(),seq=22;
 
 // ---------- Anlagenbild (Seitenansicht) ----------
 const P=[],add=s=>P.push(s);
@@ -359,7 +377,7 @@ add(`<rect width="1740" height="720" fill="url(#gSky)"/><path d="M0 610 Q200 540
 // Anzeigetafel und Legende
 add(`<rect x="24" y="20" width="386" height="134" rx="6" fill="#0e1620" stroke="#3c4a58" stroke-width="2"/>
 ${[['Auftrag','tbA',38,44],['Sorte','tbS',222,44],['Charge','tbC',38,86],['Phase','tbP',222,86],['Betrieb','tbB',38,128],['Werkszeit','tbZ',222,128]].map(([l,id,x,y])=>`<text x="${x}" y="${y-6}" class="pl">${l}</text><text id="${id}" x="${x}" y="${y+16}" class="pv" style="font-size:17px">–</text>`).join('')}
-<rect x="24" y="162" width="386" height="34" rx="6" fill="#ffffffcc" stroke="#3c4a58"/>${[['agg','Gestein'],['cem','Zement'],['wat','Wasser'],['fm','FM'],['con','Beton']].map(([m,n],i)=>`<rect x="${36+i*75}" y="174" width="18" height="10" rx="2" fill="var(--${m})"/><text x="${58+i*75}" y="184" style="font-size:12px">${n}</text>`).join('')}`);
+<rect x="24" y="162" width="386" height="34" rx="6" fill="#ffffffcc" stroke="#3c4a58"/>${[['agg','Gestein'],['cem','Zement'],['wat','Wasser'],['fm','Zusatzm.'],['con','Beton']].map(([m,n],i)=>`<rect x="${36+i*75}" y="174" width="18" height="10" rx="2" fill="var(--${m})"/><text x="${58+i*75}" y="184" style="font-size:12px">${n}</text>`).join('')}`);
 // Materialhalden und Trennwände über den Bunkern
 const BW=96;
 AG.forEach((_,i)=>{const x=24+i*BW;add(`<path d="M${x+6} 382 Q${x+48} ${300+(i%3)*8} ${x+90} 382Z" fill="${AC[i]}"/><path d="M${x+22} 370 q8-10 18-4" stroke="#0002" stroke-width="3" fill="none"/>`)});
@@ -397,14 +415,14 @@ add(`<g id="esb" class="esb"><rect x="560" y="18" width="420" height="54" rx="8"
 add(`<rect x="1164" y="556" width="5" height="164" fill="#3a4046"/><rect x="1154" y="540" width="25" height="56" rx="5" fill="#1b1f23"/><circle id="ampR" cx="1166.5" cy="556" r="8"/><circle id="ampG" cx="1166.5" cy="580" r="8"/>`);
 // Dach: Wassertank und FM-IBC
 add(`<g class="hit" data-k="w"><rect x="984" y="72" width="112" height="70" rx="30" fill="url(#gTank)" stroke="#355a7c" stroke-width="2"/><text x="1040" y="113" class="lb" text-anchor="middle" style="font-size:18px">Wasser</text></g>
-<g class="hit" data-k="f"><rect x="892" y="88" width="62" height="54" fill="#f6dcea" stroke="#7a3c5c" stroke-width="2"/><path d="M892 106H954M892 124H954M912 88V142M934 88V142" stroke="#9aa3ab" stroke-width="2"/><text x="923" y="121" class="lb hl" text-anchor="middle" style="font-size:16px">FM</text></g>`);
-add(`${pipe('fW','M1040 142 V224','wat')}${mot('p130',1068,168)}${vlv('v131',1040,194)}${pipe('fF','M923 142 V168 H990 V230','fm')}${mot('p140',952,168)}${vlv('v141',990,204)}`);
+`+ZM.map((z,i)=>{const x=772+i*50,c=x+20;return `<g class="hit" data-k="${z.k}"><rect x="${x}" y="98" width="40" height="44" fill="#f6dcea" stroke="#7a3c5c" stroke-width="2"/><path d="M${x} 112H${x+40}M${x} 127H${x+40}M${x+13} 98V142M${x+27} 98V142" stroke="#b9a0ad" stroke-width="1.5"/><text x="${c}" y="125" class="hl" text-anchor="middle" style="font-size:13px;font-weight:700">${z.typ}</text></g>${pipe('fZM_'+z.k,`M${c} 142 V198 H990 V230`,'fm')}${vlv('vZM_'+z.k,c,160)}<g id="pZM_${z.k}" class="mot"><circle cx="${c}" cy="182" r="9" fill="var(--paper)" stroke="#22282d" stroke-width="1.5"/><text x="${c}" y="186" text-anchor="middle" style="font-size:8px;font-weight:700">FQ</text>${led(c+11,174)}</g>`}).join('')+`<text x="790" y="92" style="font-size:11px;font-weight:700">ZUSATZMITTEL</text>`);
+add(`${pipe('fW','M1040 142 V224','wat')}${mot('p130',1068,168)}${vlv('v131',1040,194)}`);
 // Vorbehälter und Waagen
 add(`<polygon points="792,240 868,240 846,306 814,306" fill="#8a939b" stroke="#3a4046" stroke-width="2"/><text x="830" y="270" style="font-size:11px;fill:#fff" text-anchor="middle">VORBEH.</text>`);
 add(`<polygon points="880,212 966,212 938,302 908,302" fill="#9aa3ab" stroke="#3a4046" stroke-width="2"/><line x1="880" y1="200" x2="880" y2="212" stroke="#3a4046" stroke-width="3"/><line x1="966" y1="200" x2="966" y2="212" stroke="#3a4046" stroke-width="3"/>${vlv('v125',923,312)}${pipe('fZc','M923 322 V356','cem')}`);
 add(`<rect x="976" y="230" width="28" height="56" rx="6" fill="#e8c7d9" stroke="#7a3c5c" stroke-width="2"/>${vlv('v145',990,298)}${pipe('fF2','M990 306 V356','fm')}`);
 add(`<rect x="1012" y="224" width="58" height="70" rx="10" fill="url(#gTank)" stroke="#355a7c" stroke-width="2"/>${vlv('v135',1041,304)}${pipe('fW2','M1041 312 V356','wat')}`);
-add(`${plate(1140,150,128,'ZEMENTWAAGE','vWZ')}${plate(1140,198,128,'WASSERWAAGE','vWW')}${plate(1140,246,128,'FM-WAAGE','vWF')}
+add(`${plate(1140,150,128,'ZEMENTWAAGE','vWZ')}${plate(1140,198,128,'WASSERZÄHLER','vWW')}${plate(1140,246,128,'ZUSATZMITTEL','vWF')}
 <path d="M1140 171 H970 M1140 219 H1072 M1140 267 H1006" stroke="#3c4a58" stroke-width="1.2" stroke-dasharray="4 3"/>`);
 // Mischer
 add(`<g id="mxg" class="hit" data-k="mix"><rect x="800" y="356" width="246" height="110" rx="14" fill="url(#gMix)" stroke="#2b3035" stroke-width="2"/><rect x="836" y="372" width="174" height="80" rx="8" fill="#1a2027" stroke="#0b0e11"/>
@@ -467,19 +485,22 @@ $('bNew').onclick=()=>{const v=+$('nV').value;if(!(v>=.5&&v<=9)){log('Menge muss
  const id='A-'+String(seq++).padStart(2,'0');ORD.push({id,t:hms(S.clock).slice(0,5),k:$('nK').value.trim()||'Ohne Angabe',bs:$('nB').value.trim()||'–',bt:$('nT').value.trim()||'–',s:$('nS').value,v,fu:'1/1',ein:$('nE').value,fz:$('nF').value.trim()||'–',fa:+$('nA').value||15,bem:'',st:'offen'});oSel=id;fillOrdSel();renderOrders();log(`Auftrag ${id} angelegt`,'op')};
 
 // ---------- Rezepturen ----------
-const stoff=r=>r.z/3.1+r.w+r.a.reduce((s,a)=>s+a,0)/2.65+r.fm/1.07+15;
+const stoff=r=>r.z/3.1+r.w+r.a.reduce((s,a)=>s+a,0)/2.65+ZMK.reduce((s,k)=>s+(r.zm[k]||0)/ZM.find(z=>z.k===k).rho,0)+r.air;
 let rSel='c25';
 function renderRez(){$('rzBody').innerHTML=Object.values(R).map(r=>`<tr data-r="${r.id}" class="${r.id===rSel?'sel':''}"><td><b>${r.fk}</b> ${r.ko}<br><small>${r.exn}</small></td><td class="r">${r.gk}</td><td>S${r.cem+1}</td><td class="r">${r.z}</td><td class="r">${nf(r.w/r.z,2)}</td><td><small>${r.use}</small></td></tr>`).join('');
  const r=R[rSel],wz=r.w/r.z,ok=b=>b?'<b style="color:var(--run)">erfüllt</b>':'<b style="color:var(--bad)">nicht erfüllt</b>';
- const st=[['Zement',r.z,3.1,'cem'],['Wasser',r.w,1,'wat'],...AGG.map((a,i)=>[a[1],r.a[i],2.65,'a'+i]).filter(x=>x[1]>0),['Fließmittel',r.fm,1.07,'fm'],['Luftporen',0,0,'ln']].map(([n,kg,rho,c])=>({n,kg,rho,c,v:n==='Luftporen'?r.air:kg/rho}));
+ const st=[['Zement',r.z,3.1,'cem'],['Wasser',r.w,1,'wat'],...AGG.map((a,i)=>[a[1],r.a[i],2.65,'a'+i]).filter(x=>x[1]>0),...ZM.filter(z=>(r.zm[z.k]||0)>0).map(z=>[`${z.n} (${z.typ})`,r.zm[z.k],z.rho,'fm']),['Luftporen',0,0,'ln']].map(([n,kg,rho,c])=>({n,kg,rho,c,v:n==='Luftporen'?r.air:kg/rho}));
  const vs=st.reduce((s,x)=>s+x.v,0),ms=st.reduce((s,x)=>s+x.kg,0);
  $('rzDet').innerHTML=`<h3>${r.n}</h3><p style="margin:0 0 10px;color:var(--mut)">${r.use}</p>
- <dl class="kv"><dt>Festigkeitsklasse</dt><dd>${r.fk}</dd><dt>Konsistenz</dt><dd>${r.ko} · Ausbreitmaß ${KO[r.ko][0]}–${KO[r.ko][1]} mm</dd><dt>Größtkorn</dt><dd>${r.gk} mm · ${SLT[r.sl].map((p,i)=>p?`${AGG[i][1]} ${Math.round(p*100)} %`:'').filter(Boolean).join(' · ')}</dd><dt>Zement</dt><dd>${SILO[r.cem]} · Silo S${r.cem+1}</dd><dt>Feuchtigkeitsklasse</dt><dd>${r.wk} · ${WK[r.wk]}</dd><dt>Fließmittel</dt><dd>${nf(r.fm,1)} kg/m³ = ${nf(r.fm/r.z*100,2)} % vom Zement</dd><dt>Mindestmischzeit</dt><dd>${r.mt} s</dd><dt>Frischbetonrohdichte</dt><dd>${nf(ms)} kg/m³</dd></dl>
+ <dl class="kv"><dt>Festigkeitsklasse</dt><dd>${r.fk}</dd><dt>Konsistenz</dt><dd>${r.ko} · Ausbreitmaß ${KO[r.ko][0]}–${KO[r.ko][1]} mm</dd><dt>Größtkorn</dt><dd>${r.gk} mm · ${SLT[r.sl].map((p,i)=>p?`${AGG[i][1]} ${Math.round(p*100)} %`:'').filter(Boolean).join(' · ')}</dd><dt>Zement</dt><dd>${SILO[r.cem]} · Silo S${r.cem+1}</dd><dt>Feuchtigkeitsklasse</dt><dd>${r.wk} · ${WK[r.wk]}</dd><dt>Zusatzmittel</dt><dd>${ZM.filter(z=>(r.zm[z.k]||0)>0).map(z=>`${z.n} (${ZMTYP[z.typ]}): ${nf(r.zm[z.k],1)} kg/m³ = ${nf(r.zm[z.k]/r.z*100,2)} % v. z`).join('<br>')}</dd>${r.zm.lp?'<dt>Luftgehalt</dt><dd>Ziel 4,5–6 % (LP-Beton)</dd>':''}<dt>Mindestmischzeit</dt><dd>${r.mt} s</dd><dt>Frischbetonrohdichte</dt><dd>${nf(ms)} kg/m³</dd></dl>
  <h4>Expositionsklassen</h4><div class="scroll"><table><thead><tr><th>Klasse</th><th>Beschreibung</th><th class="r">max w/z</th><th class="r">min z</th><th class="r">min Festigkeit</th></tr></thead><tbody>${r.ex.map(e=>`<tr><td><b>${e}</b></td><td>${EX[e].d}</td><td class="r">${EX[e].w==null?'–':nf(EX[e].w,2)}</td><td class="r">${EX[e].z||'–'}</td><td class="r">C${EX[e].c}/…</td></tr>`).join('')}</tbody></table></div>
  <p>w/z ${nf(wz,2)} ≤ ${r.lim.w==null?'keine Grenze':nf(r.lim.w,2)}: ${ok(r.lim.w==null||wz<=r.lim.w)} · Zement ${r.z} ≥ ${r.lim.z} kg: ${ok(r.z>=r.lim.z)} · ${r.fk} ≥ C${r.lim.c}: ${ok(parseInt(r.fk.slice(1))>=r.lim.c)}</p>
  <h4>Stoffraumrechnung</h4><div class="sbar">${st.map(x=>`<i style="flex:${x.v.toFixed(1)};background:var(--${x.c})" title="${x.n}"></i>`).join('')}</div>
- <div class="scroll"><table><thead><tr><th>Stoff</th><th class="r">kg/m³</th><th class="r">Dichte kg/dm³</th><th class="r">dm³</th></tr></thead><tbody>${st.map(x=>`<tr><td><i class="dot" style="background:var(--${x.c})"></i>${x.n}</td><td class="r">${x.kg?nf(x.kg,x.kg<10?1:0):'–'}</td><td class="r">${x.rho?nf(x.rho,2):'–'}</td><td class="r">${nf(x.v,1)}</td></tr>`).join('')}<tr><td><b>Summe</b></td><td class="r"><b>${nf(ms)}</b></td><td></td><td class="r"><b>${nf(vs)}</b></td></tr></tbody></table></div>`;
- $('nlBody').innerHTML=C.map(c=>`<tr><td>${CN[c.k]}</td><td class="r">${nf(c.r,1)}</td><td class="r">${nf(c.r*FINE,2)}</td><td class="r">${nf(S.nl[c.k],c.k==='f'?3:1)} kg</td><td class="r">${S.nln[c.k]}</td></tr>`).join('')}
+ <div class="scroll"><table><thead><tr><th>Stoff</th><th class="r">kg/m³</th><th class="r">Dichte kg/dm³</th><th class="r">dm³</th></tr></thead><tbody>${st.map(x=>`<tr><td><i class="dot" style="background:var(--${x.c})"></i>${x.n}</td><td class="r">${x.kg?nf(x.kg,x.kg<10?2:0):'–'}</td><td class="r">${x.rho?nf(x.rho,2):'–'}</td><td class="r">${nf(x.v,1)}</td></tr>`).join('')}<tr><td><b>Summe</b></td><td class="r"><b>${nf(ms)}</b></td><td></td><td class="r"><b>${nf(vs)}</b></td></tr></tbody></table></div>`;
+ $('nlBody').innerHTML=C.map(c=>`<tr><td>${CN[c.k]}</td><td class="r">${c.liq?nf(c.r,2)+' l/s':nf(c.r,0)+' kg/s'}</td><td class="r">${c.liq?'Raster '+nf(lq(c.k).ras,2)+' l':nf(c.r*FINE,0)+' kg/s'}</td><td class="r">${c.liq?nf(S.nl[c.k],1)+' Imp.':nf(S.nl[c.k],1)+' kg'}</td><td class="r">${S.nln[c.k]}</td></tr>`).join('')}
+$('zmBody').innerHTML=ZM.map((z,i)=>`<tr><td><b>${i+1}</b></td><td><input id="zmN${i}" value="${esc(z.n)}" maxlength="30" style="min-height:40px;width:100%"></td><td><select id="zmT${i}" style="min-height:40px">${Object.entries(ZMTYP).map(([k,v])=>`<option value="${k}" ${k===z.typ?'selected':''}>${k} · ${v}</option>`).join('')}</select></td><td class="r"><input id="zmD${i}" type="number" step="0.01" value="${z.rho}" style="min-height:40px;width:90px" inputmode="decimal"></td><td class="r"><input id="zmR${i}" type="number" step="0.01" value="${z.ras}" style="min-height:40px;width:90px" inputmode="decimal"></td></tr>`).join('');
+$('zmSave').onclick=()=>{const v=ZM.map((z,i)=>({n:$('zmN'+i).value.trim()||z.n,typ:$('zmT'+i).value,rho:+$('zmD'+i).value,ras:+$('zmR'+i).value}));try{localStorage.setItem('tbsim-zm',JSON.stringify(v))}catch(e){}location.reload()};
+$('zmReset').onclick=()=>{try{localStorage.removeItem('tbsim-zm')}catch(e){}location.reload()};
 $('rzBody').onclick=e=>{const tr=e.target.closest('[data-r]');if(tr){rSel=tr.dataset.r;renderRez()}};
 
 // ---------- Silos ----------
@@ -499,11 +520,36 @@ function setMode(m){S.mode=m;document.querySelectorAll('#segMode button').forEac
 function setDis(d){S.dis=d;$('tDis').setAttribute('aria-pressed',d);$('tDis').textContent=d?'Störungen und Ereignisse an':'Störungen und Ereignisse aus'}
 $('segMode').onclick=e=>{const b=e.target.closest('button');if(b&&!S.ord)setMode(b.dataset.m)};$('tDis').onclick=()=>{if(!S.ord)setDis(!S.dis)};
 function lock(on){['iOrd','iSilo','iFz','tDis'].forEach(id=>$(id).disabled=on);document.querySelectorAll('#segMode button').forEach(b=>b.disabled=on);$('bStart').textContent=on?'Auftrag abbrechen':'Produktion starten';$('bStart').className=(on?'dng':'pri')+' big2'}
-function buildRows(){const h=S.ord.mode==='hand';$('rows').innerHTML=C.filter(c=>!AG.includes(c.k)||S.ord.r.a[AG.indexOf(c.k)]>0).map(c=>`<div class="sr"><span class="nm">${c.n}</span><span class="num" id="v_${c.k}"></span><div class="bar"><i id="b_${c.k}"></i><b></b></div>${h?`<div class="bt"><button data-k="${c.k}" data-a="1">Grob</button><button data-k="${c.k}" data-a="2">Fein</button><button data-k="${c.k}" data-a="0">Stopp</button></div>`:''}</div>`).join('')}
+function needed(k){const r=S.ord&&S.ord.r;if(!r)return false;const i=AG.indexOf(k);if(i>=0)return r.a[i]>0;if(ZMK.includes(k))return (r.zm[k]||0)>0;return true}
+function buildRows(){const h=S.ord.mode==='hand',ks=C.map(c=>c.k).filter(needed);
+ $('rows').innerHTML='';
+ const tile=k=>{const c=CK[k],L=c.liq?lq(k):null;return `<div class="ht" id="ht_${k}"><div class="hn">${CN[k]}${c.liq?` <small>${nf(L.ras,2)} l/Imp.</small>`:''}</div><div class="hv num" id="hv_${k}"></div><div class="bar"><i id="hb_${k}"></i><b></b></div><div class="hb">${c.liq?`<button data-l="${k}" data-n="soll">Wiegen</button><button data-l="${k}" data-n="0">Stopp</button>`:`<button data-k="${k}" data-a="1">Grob</button><button data-k="${k}" data-a="2">Fein</button><button data-k="${k}" data-a="0">Stopp</button>`}</div></div>`};
+ const grp=(t,list)=>list.length?`<div class="hg"><div class="hgt">${t}</div><div class="hts">${list.map(tile).join('')}</div></div>`:'';
+ $('hp').innerHTML=`<div class="hph"><b>Handpult</b><span>${h?'Handbetrieb: Dosierung über die Tasten':'Automatik: nur Anzeige'}</span></div>`+grp('Zuschlagwaage · additiv · Teilung 5 kg · max. 8 000 kg',AG.filter(needed))+grp('Zementwaage · Teilung 1 kg · max. 1 500 kg',['z'])+grp('Wasserzähler · Impulsraster',['w'])+grp('Zusatzmittelzähler · Impulsraster',ZMK.filter(needed))}
 function cmd(k,a){const o=S.ord;if(!o||o.mode!=='hand')return;
  if(SC.ph==='idle'&&a>0){if(S.cur>=o.nb){log('Alle Chargen sind dosiert.','op');return}newBatch()}
- if(SC.ph!=='dosing')return;if(a===0)stop(k);else{if(!SC.run[k])log(`${CN[k]}: ${a===1?'grob':'fein'} gestartet`,'op');SC.run[k]=a}}
-$('rows').onclick=e=>{const b=e.target.closest('button[data-k]');if(b)cmd(b.dataset.k,+b.dataset.a)};
+ if(SC.ph!=='dosing')return;if(a===0){stop(k);return}
+ const gi=AG.indexOf(k);if(gi>=0&&!SC.run[k]&&AG.some(x=>x!==k&&(SC.run[x]||SC.learn[x]||SC.g[x]>0))){log('Zuschlagwaage verwiegt additiv: erst die laufende Komponente stoppen und die Waage beruhigen lassen.','al');return}
+ if(!SC.run[k])log(`${CN[k]}: ${a===1?'grob':'fein'} gestartet`,'op');SC.run[k]=a;SC.learn[k]=0}
+function cmdL(k,n){const o=S.ord;if(!o||o.mode!=='hand')return;
+ if(SC.ph==='idle'&&n!=='0'){if(S.cur>=o.nb){log('Alle Chargen sind dosiert.','op');return}newBatch()}
+ if(SC.ph!=='dosing')return;if(n==='0'){stop(k);return}
+ const t=n==='soll'?Math.round(SC.soll[k]/rasKg(k)):(SC.run[k]&&SC.tgt[k]!=null?SC.tgt[k]:SC.imp[k])+(+n);
+ if(t<=SC.imp[k]){log(`${CN[k]}: Sollimpulse bereits erreicht`,'op');return}
+ SC.tgt[k]=t;SC.run[k]=1;SC.learn[k]=0;log(`${CN[k]}: dosiere bis ${t} Impulse`,'op')}
+$('hp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l)cmdL(b.dataset.l,b.dataset.n);else if(b.dataset.k)cmd(b.dataset.k,+b.dataset.a)};
+$('rows').onclick=null;
+function dosingRender(act,o){const hand=act&&o.mode==='hand';
+ C.forEach(c=>{const k=c.k,ht=$('ht_'+k),sv=$('v_'+k);if(!ht&&!sv)return;
+  if(!(act&&SC.soll)){if(ht){tx('hv_'+k,'–');$('hb_'+k).style.width='0'}if(sv){tx('v_'+k,'–');$('b_'+k).style.width='0'}return}
+  const soll=SC.soll[k],v=c.liq?lqDisp(k):disp(k),d=c.liq?(k==='w'?1:2):0,tol=ZMK.includes(k)?.05:.03,q=soll>0?v/soll:0,cls=q>1+tol?'hi':q>=1-tol?'ok':'';
+  const s=c.liq?`${nf(v,d)} / ${nf(soll,d)} kg · ${SC.imp[k]}${SC.tgt[k]!=null?'→'+SC.tgt[k]:''} Imp.`:`${nf(v)} / ${nf(soll)} kg`;
+  if(ht){tx('hv_'+k,s);const hb=$('hb_'+k);hb.style.width=Math.min(100,q*80)+'%';hb.className=cls;ht.classList.toggle('run',!!SC.run[k]||(c.s&&SC.g[k]>0))}
+  if(sv){tx('v_'+k,c.liq?`${nf(v,d)} / ${nf(soll,d)}`:`${nf(v)} / ${nf(soll)}`);const b=$('b_'+k);b.style.width=Math.min(100,q*80)+'%';b.className=cls}});
+ document.querySelectorAll('#hp button[data-k],#hp button[data-l],#fp button[data-f="0"],#fp button[data-f="1"],#fp button[data-f="2"]').forEach(b=>{const k=b.dataset.k||b.dataset.l||S.fp,a=b.dataset.l?(b.dataset.n==='0'?0:1):+(b.dataset.a??b.dataset.f),r=SC.run&&SC.run[k];
+  b.disabled=!hand||(SC.ph==='dosing'?(a===0?!r:(b.dataset.k||b.dataset.f)?r===a:false):!(SC.ph==='idle'&&a>0&&S.cur<o.nb))});
+ $('bMix').disabled=!(hand&&SC.ph==='dosing');$('bOut').disabled=!(hand&&MX.ph==='mix'&&TRK&&TRK.ph==='laden');
+ tx('bMix',SC.ph==='ready'&&MX.ph!=='empty'?'Waagen warten auf Mischer':'Waagen entleeren')}
 
 // ---------- Faceplates ----------
 $('plant').onclick=e=>{const g=e.target.closest('[data-k]');if(!g)return;const box=$('dwg').getBoundingClientRect();
@@ -512,7 +558,7 @@ $('plant').onclick=e=>{const g=e.target.closest('[data-k]');if(!g)return;const b
 function buildFP(){const k=S.fp,hand=S.ord&&S.ord.mode==='hand';let t,b;
  if(k==='mix'){t='Mischer M-201/202';b=`<div class="big" id="fpI"></div>${hand?'<div class="bt"><button data-f="mix">Waagen leeren</button><button data-f="out">Entleeren</button></div>':''}`}
  else{const s=k==='z'?+S.fps:null,i=AG.indexOf(k);t=CN[k]+(k==='z'?` · S${s+1}`:'');
-  b=`<div class="big" id="fpI"></div>${k==='z'?`<div>${SILO[s]}${S.ord&&S.ord.silo===s?' · <b>aktiv</b>':''}</div>`:''}${i>=0?`<div>Bunker ${nf(S.bins[i]*BINT,1)} t · Feuchte ${nf(mAct[i]*100,1)} %</div>`:''}<div>Nachlauf gelernt ${nf(S.nl[k],2)} kg</div>${hand?'<div class="bt"><button data-f="1">Grob</button><button data-f="2">Fein</button><button data-f="0">Stopp</button></div>':''}`}
+  b=`<div class="big" id="fpI"></div>${k==='z'?`<div>${SILO[s]}${S.ord&&S.ord.silo===s?' · <b>aktiv</b>':''}</div>`:''}${i>=0?`<div>Bunker ${nf(S.bins[i]*BINT,1)} t · Feuchte ${nf(mAct[i]*100,1)} %</div>`:''}<div>${CK[k].liq?`Impulsraster ${nf(lq(k).ras,2)} l · Nachlauf ${nf(S.nl[k],1)} Imp.`:`Nachlauf gelernt ${nf(S.nl[k],1)} kg`}</div>${hand&&!CK[k].liq?'<div class="bt"><button data-f="1">Grob</button><button data-f="2">Fein</button><button data-f="0">Stopp</button></div>':CK[k].liq?'<div class="hint">Dosierung über das Handpult</div>':''}`}
  $('fp').innerHTML=`<header>${t}<button type="button" data-f="x" aria-label="Schließen">×</button></header><div class="bd">${b}</div>`}
 $('fp').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
  if(f==='x'){$('fp').hidden=true;S.fp=null}else if(f==='mix')reqEmpty();else if(f==='out')toOut();else cmd(S.fp,+f)};
@@ -551,18 +597,37 @@ const FD={
 const EVPOOL=['estop','motor','probe'];
 const F={};
 const hasF=k=>!!F[k]&&!F[k].fixed;
+const WR={
+ bridge:[['Zementwaage tarieren','Die Waage misst richtig, es kommt nur kein Zement nach.'],['Schneckendrehzahl erhöhen','Die Schnecke läuft schon, die Brücke im Silo bleibt.']],
+ silo:[['Silo belüften','Belüften löst Brücken, ein leeres Silo bleibt leer.'],['Zementwaage tarieren','Die Waage ist in Ordnung, es fehlt Zement.']],
+ belt:[['Band ohne Quittierung wieder einschalten','Ohne Ausrichten läuft das Band sofort wieder schief und schaltet ab.'],['Bunkerverschluss weiter öffnen','Mehr Material auf ein stehendes Band verschlimmert die Lage.']],
+ gate:[['Feindosierung einschalten','Der Verschluss klemmt offen, die Steuerung erreicht ihn nicht.'],['Zuschlagwaage tarieren','Das Material läuft weiter, Tarieren ändert daran nichts.']],
+ tare:[['Tara trotzdem übernehmen','Dann fehlt der anhaftende Zement in jeder Charge.'],['Silo belüften','Das Problem sitzt in der Waage, nicht im Silo.']],
+ flap:[['Mischer weiterlaufen lassen und warten','Die Klappe öffnet nicht von selbst.'],['Motorschutz zurücksetzen','Der Mischerantrieb ist nicht gestört, nur die Klappe.']],
+ pump:[['Wasser-Sollwert erhöhen','Die Pumpe fördert weiter zu wenig, die Charge dauert nur länger.'],['Wasserzähler neu kalibrieren','Der Zähler zählt richtig, es fließt nur zu wenig.']],
+ abriss:[['Bunkerverschluss weiter öffnen','Ein leerer Bunker liefert auch offen kein Material.'],['Fehlende Menge mit anderer Körnung ersetzen','Das verändert die Sieblinie, die Rezeptur gilt nicht mehr.']],
+ frost:[['Zugabewasser erhöhen','Mehr Wasser erhöht den w/z-Wert und macht den Beton nicht wärmer.'],['Mischzeit verdoppeln','Längeres Mischen erwärmt den Beton kaum.']],
+ rain:[['Zugabewasser unverändert lassen','Das Wasser aus dem nassen Sand kommt dann zusätzlich hinzu, der w/z-Wert steigt.'],['Zementmenge erhöhen','Die Rezeptur bleibt, korrigiert wird über die Eigenfeuchte.']],
+ estop:[['Anlage sofort neu starten','Ohne Ursache zu prüfen ist das gefährlich, der Not-Aus-Kreis ist zudem offen.'],['Motorschutz zurücksetzen','Der Not-Aus-Kreis bleibt unterbrochen.']],
+ truck:[['Mischer trotzdem entleeren','Der Beton landet neben dem Fahrzeug.'],['Auftrag abbrechen','Das Fahrzeug muss nur richtig stehen.']],
+ motor:[['Sofort wieder einschalten, mehrmals versuchen','Der Motorschutz löst wieder aus, der Motor kann Schaden nehmen.'],['Not-Aus entriegeln','Es wurde kein Not-Aus betätigt.']],
+ probe:[['Letzten Sondenwert weiter verwenden','Die Feuchte kann sich geändert haben, der Wassergehalt stimmt dann nicht.'],['Feuchte auf 0 % setzen','Dann wird das Wasser aus den Zuschlägen nicht abgezogen.']],
+ drum:[['Trotzdem beladen','Ohne drehende Trommel entmischt der Beton und kann festsitzen.'],['Mischzeit verlängern','Am Fahrzeug ändert das nichts.']]};
 const diag=k=>S.exam&&S.exam.ap==='ap2'&&SYM[k];
-function raise(k,meta){if(F[k])return;F[k]={meta,fix:0};if(diag(k))F[k].opts=shuffle([k,...shuffle(Object.keys(SYM).filter(x=>x!==k)).slice(0,2)]);
+function raise(k,meta){if(F[k])return;F[k]={meta,fix:0,opts:shuffle([{t:FD[k].fix,ok:1},...(WR[k]||[]).map(w=>({t:w[0],why:w[1]}))]),tried:[]};
  log('Störung: '+(diag(k)?SYM[k]:FD[k].t)+(meta&&meta.label&&!diag(k)?` (${meta.label})`:''),'al');renderFlt()}
 function clearF(k,msg){if(!F[k])return;delete F[k];if(msg)log(msg,'op');renderFlt()}
 function renderFlt(){const ks=Object.keys(F);$('fltCard').hidden=!ks.length;
- $('fltList').innerHTML=ks.map(k=>F[k].opts&&!(F[k].fix>0)?`<div class="flt"><div><b>Symptom:</b> ${SYM[k]}</div>${F[k].opts.map(o=>`<button type="button" class="dng" data-dg="${k}|${o}">${FD[o].fix}</button>`).join('')}</div>`:`<div class="flt"><div>${F[k].opts?SYM[k]:FD[k].t}${F[k].meta&&F[k].meta.label?` · <b>${esc(F[k].meta.label)}</b>`:''}</div><button type="button" class="dng" data-fx="${k}" ${F[k].fix>0?'disabled':''}>${F[k].fix>0?`${FD[k].fix} … ${Math.ceil(F[k].fix)} s`:FD[k].fix}</button></div>`).join('')}
-$('fltList').onclick=e=>{const g=e.target.closest('[data-dg]');if(g){const [k,o]=g.dataset.dg.split('|');if(!F[k])return;
-  if(o===k){log(`Diagnose richtig: ${FD[k].t}`,'op');F[k].fix=FD[k].d;renderFlt()}else{S.exam.wrong++;log(`Fehldiagnose: „${FD[o].fix}“ hilft nicht`,'al');F[k].opts=F[k].opts.filter(x=>x!==o);renderFlt();renderAPBanner()}return}
- const b=e.target.closest('[data-fx]');if(!b)return;const k=b.dataset.fx;
- if(k==='silo'){go('silos');return}if(k==='frost'){if(!ENV.hot){ENV.hot=true;renderWx();log('Warmwasserbereitung eingeschaltet','op')}clearF('frost','Kälteeinbruch: mit Warmwasser gegengesteuert');return}
- if(k==='rain'){sonde();clearF('rain','Feuchtekorrektur an Sonden angepasst');return}if(k==='abriss'){log('Nachfüllung angefordert','op');return}
- F[k].fix=FD[k].d;log(`${FD[k].fix} …`,'op');renderFlt()};
+ $('fltList').innerHTML=ks.map(k=>{const f=F[k],txt=diag(k)?`<b>Symptom:</b> ${SYM[k]}`:FD[k].t,lab=f.meta&&f.meta.label&&!diag(k)?` · <b>${esc(f.meta.label)}</b>`:'';
+  if(f.fix>0)return `<div class="flt"><div>${txt}${lab}</div><button type="button" class="dng" disabled>${FD[k].fix} … ${Math.ceil(f.fix)} s</button></div>`;
+  if(f.wait)return `<div class="flt"><div>${txt}${lab}</div><button type="button" class="dng" disabled>${FD[k].fix} ✓</button></div>`;
+  return `<div class="flt"><div>${txt}${lab}</div><div class="fq">Was tust du?</div>${f.opts.map((o,i)=>`<button type="button" class="dng${o.no?' no':''}" data-dg="${k}|${i}" ${o.no?'disabled':''}>${o.no?'✗ ':''}${o.t}</button>`).join('')}${f.tried.map(t=>`<div class="fw">${esc(t)}</div>`).join('')}</div>`}).join('')}
+$('fltList').onclick=e=>{const g=e.target.closest('[data-dg]');if(!g)return;const [k,i]=g.dataset.dg.split('|');const f=F[k];if(!f)return;const o=f.opts[+i];if(!o)return;
+ if(!o.ok){if(S.exam)S.exam.wrong++;if(o.no)return;o.no=1;f.tried.push(`„${o.t}“ hilft nicht: ${o.why}`);log(`Falsche Maßnahme: „${o.t}“ – ${o.why}`,'al');renderFlt();renderAPBanner();return}
+ log(`Richtig: ${FD[k].fix}`,'op');
+ if(k==='silo'){f.wait=1;renderFlt();go('silos');return}if(k==='frost'){if(!ENV.hot){ENV.hot=true;renderWx();log('Warmwasserbereitung eingeschaltet','op')}clearF('frost','Kälteeinbruch: mit Warmwasser gegengesteuert');return}
+ if(k==='rain'){sonde();clearF('rain','Feuchtekorrektur an Sonden angepasst');return}if(k==='abriss'){f.wait=1;log('Nachfüllung angefordert','op');renderFlt();return}
+ f.fix=FD[k].d;log(`${FD[k].fix} …`,'op');renderFlt()};
 const FPOOL=['bridge','belt','gate','tare','flap','pump'];
 
 // ---------- Prozess: Waagen (SC) und Mischer (MX) ----------
@@ -589,38 +654,64 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function abort(){const o=S.ord;log(`Auftrag ${o.id} abgebrochen`,'al');if(S.exam){log(EXAMS[S.exam.ap].n+' abgebrochen, keine Wertung','al');S.exam=null;renderAPBanner()}o.o.st='offen';
  for(const k in F)if(!['frost','rain'].includes(k))delete F[k];S.probe=null;renderFlt();
  if(TRK){TRK.ph='aus';TRK.t=0;TRK.f.st='ausfahrt';TRK.abort=true}S.ord=null;SC={ph:'idle'};MX={ph:'empty'};lock(false);fillOrdSel();fillFz()}
+// ---------- Dosierphysik ----------
+const CK=Object.fromEntries(C.map(c=>[c.k,c]));
+const LIQ=C.filter(c=>c.liq).map(c=>c.k),SOL=C.filter(c=>c.s).map(c=>c.k);
+const lq=k=>k==='w'?{rho:1,ras:.5}:ZM.find(z=>z.k===k);
+const rasKg=k=>lq(k).ras*lq(k).rho;
+const CAP={A:8000,Z:1500};
 function newBatch(){const o=S.ord,r=o.r,b=o.b,mIn=AG.map((k,i)=>Math.max(0,+$('iM'+i).value||0)/100),soll={};
- AG.forEach((k,i)=>soll[k]=r.a[i]*b*(1+mIn[i]));soll.z=r.z*b;soll.w=Math.max(0,(r.w-r.a.reduce((s,a,i)=>s+a*mIn[i],0))*b);soll.f=r.fm*b;
+ AG.forEach((k,i)=>soll[k]=r.a[i]*b*(1+mIn[i]));soll.z=r.z*b;soll.w=Math.max(0,(r.w-r.a.reduce((s,a,i)=>s+a*mIn[i],0))*b);ZMK.forEach(k=>soll[k]=(r.zm[k]||0)*b);
  const fault=S.plan.length&&(Math.random()<.7||(S.exam&&S.exam.ap==='ap2'))?S.plan.shift():null;
- SC={ph:'dosing',n:S.cur+1,soll,ist:Object.fromEntries(C.map(c=>[c.k,0])),run:{},done:{},m:mAct.slice(),goEmpty:false,fault,
+ const z0=()=>Object.fromEntries(C.map(c=>[c.k,0]));
+ SC={ph:'dosing',n:S.cur+1,soll,ist:z0(),fly:z0(),g:z0(),q:z0(),ql:z0(),rd:z0(),vol:z0(),imp:z0(),pf:z0(),tgt:{},stopRd:{},learn:{},run:z0(),done:{},m:mAct.slice(),goEmpty:false,fault,
   trig:fault==='bridge'?soll.z*(.25+Math.random()*.4):fault==='belt'?.3+Math.random()*.4:0};
- C.forEach(c=>{SC.run[c.k]=0;SC.done[c.k]=soll[c.k]<=0});S.cur++;
+ C.forEach(c=>SC.done[c.k]=soll[c.k]<=0);S.cur++;
  log(`Charge ${SC.n}/${o.nb}: Sollwerte geladen, Feuchte ${mIn.map(m=>nf(m*100,1)).join(' / ')} %`);
- if(o.mode==='auto'){const fa=AG.find(k=>soll[k]>0);[fa,'z','w','f'].forEach(k=>{if(k&&soll[k]>0)SC.run[k]=1})}}
-function flowRate(k,st){if(hasF('estop'))return 0;const c=C.find(x=>x.k===k);let r=c.r*(st===2?FINE:1);const i=AG.indexOf(k);
- if(i>=0){if(hasF('belt'))return 0;if(S.bins[i]<=0)return 0}
- if(k==='z'&&(hasF('bridge')||hasF('silo')||hasF('tare')))return 0;
- if(k==='w'&&hasF('pump'))r*=.3;return r}
-function stop(k){const st=SC.run[k];if(!st)return;
- const rate=flowRate(k,st),tail=rate*.35*(.6+Math.random()*.8);
- SC.ist[k]+=tail;SC.run[k]=0;SC.done[k]=true;if(st===2&&rate>0){S.nl[k]=S.nl[k]*.6+tail*.4;S.nln[k]++}
- const gi=AG.indexOf(k);if(gi>=0&&SC.fault==='gate'&&!F.gate){SC.fault=null;raise('gate',{i:gi,label:CN[k]})}
- if(S.ord.mode==='hand')log(`${CN[k]} gestoppt, Nachlauf +${nf(tail,k==='f'?2:0)} kg`,'op');
- else{let i=gi;while(i>=0&&i<AG.length-1){i++;if(SC.soll[AG[i]]>0){SC.run[AG[i]]=1;break}SC.done[AG[i]]=true}}}
+ if(o.mode==='auto'){const fa=AG.find(k=>soll[k]>0);if(fa)SC.run[fa]=1;if(soll.z>0)SC.run.z=1;LIQ.forEach(k=>{if(soll[k]>0){SC.run[k]=1;SC.tgt[k]=Math.round(soll[k]/rasKg(k))}})}}
+function solidFactor(k){if(hasF('estop'))return 0;const i=AG.indexOf(k);
+ if(i>=0){if(hasF('belt')||S.bins[i]<=0)return 0;const lv=S.bins[i];return (lv<.1?lv/.1:1)*(i===0?Math.max(.6,1-2.5*mAct[0]):1)}
+ if(k==='z'&&(hasF('bridge')||hasF('silo')||hasF('tare')))return 0;return 1}
+const disp=k=>{const c=CK[k];return Math.max(0,Math.round(SC.rd[k]/c.d)*c.d)};
+const lqDisp=k=>SC.imp[k]*rasKg(k);
+const grpA=()=>AG.reduce((s,k)=>s+SC.ist[k]+SC.fly[k],0);
+function stop(k){if(!SC.run[k])return;const c=CK[k];
+ if(c.liq){SC.run[k]=0;SC.tgt[k]=null;SC.stopImp=SC.stopImp||{};SC.stopImp[k]=SC.imp[k];SC.learn[k]=SC.learn[k]||'l';return}
+ SC.learn[k]=SC.run[k];SC.stopRd[k]=disp(k);SC.run[k]=0;
+ const gi=AG.indexOf(k);if(gi>=0&&SC.fault==='gate'&&!F.gate){SC.fault=null;raise('gate',{i:gi,label:CN[k]})}}
+function physics(dt){const o=S.ord;
+ SOL.forEach(k=>{const c=CK[k],st=SC.run[k];let tg=st===1?1:st===2?FINE:0;const gi=AG.indexOf(k);
+  if(hasF('gate')&&F.gate.meta.i===gi)tg=1;if(hasF('estop'))tg=0;
+  SC.g[k]+=tg>SC.g[k]?Math.min(tg-SC.g[k],dt*2.5):-Math.min(SC.g[k]-tg,dt*3.3);
+  S.nz[k]=(S.nz[k]||0)*(1-dt*1.5)+(Math.random()-.5)*dt*1.4;
+  const q=Math.max(0,c.r*SC.g[k]*solidFactor(k)*(1+S.nz[k])),amt=q*dt;SC.q[k]=q;SC.fly[k]+=amt;
+  const land=SC.fly[k]*Math.min(1,dt/c.td);SC.fly[k]-=land;SC.ist[k]+=land;SC.ql[k]=land/dt;
+  if(gi>=0&&amt>0){S.bins[gi]=Math.max(0,S.bins[gi]-amt/(BINT*1000));if(S.bins[gi]<=0&&!F.abriss&&SC.g[k]>0)raise('abriss',{i:gi,label:CN[k]});if(S.bins[gi]<.3)ldrReq(gi)}
+  if(k==='z'&&amt>0){S.silo[o.silo]-=amt*1.015/60000;S.siloCalc[o.silo]-=amt/60000}
+  const raw=SC.ist[k]+SC.ql[k]*.3+(SC.ql[k]>1?(Math.random()-.5)*c.d*2:0);SC.rd[k]+=(raw-SC.rd[k])*Math.min(1,dt/.3);
+  if(SC.learn[k]&&SC.g[k]<=0&&SC.fly[k]<.05+SC.soll[k]*1e-4&&Math.abs(SC.rd[k]-SC.ist[k])<c.d){const tail=Math.max(0,disp(k)-SC.stopRd[k]);
+   if(SC.learn[k]===2&&!hasF('gate')){S.nl[k]=S.nl[k]*.6+tail*.4;S.nln[k]++}
+   if(o.mode==='hand')log(`${CN[k]}: Waage steht, ${nf(disp(k))} kg (Nachlauf ${nf(tail)} kg)`,'op');
+   SC.learn[k]=0;SC.done[k]=true;if(o.mode==='auto'&&gi>=0){let i=gi;while(i<AG.length-1){i++;if(SC.soll[AG[i]]>0){SC.run[AG[i]]=1;break}SC.done[AG[i]]=true}}}});
+ LIQ.forEach(k=>{const c=CK[k],L=lq(k),on=SC.run[k]&&!hasF('estop');
+  SC.pf[k]+=on?Math.min(1-SC.pf[k],dt*2):-Math.min(SC.pf[k],dt*5);
+  const fl=c.r*SC.pf[k]*(k==='w'&&hasF('pump')?.3:1);SC.vol[k]+=fl*dt;SC.q[k]=fl;SC.ist[k]=SC.vol[k]*L.rho;SC.imp[k]=Math.floor(SC.vol[k]/L.ras+1e-9);
+  if(on&&SC.tgt[k]!=null&&SC.imp[k]>=SC.tgt[k]-(o.mode==='auto'?Math.round(S.nl[k]):0))stop(k);
+  if(SC.learn[k]&&SC.pf[k]<=0){const ov=SC.imp[k]-(SC.stopImp?SC.stopImp[k]:SC.imp[k]);S.nl[k]=S.nl[k]*.6+ov*.4;S.nln[k]++;SC.learn[k]=0;SC.done[k]=SC.imp[k]>0||SC.soll[k]<=0;
+   if(o.mode==='hand')log(`${CN[k]}: ${SC.imp[k]} Impulse = ${nf(lqDisp(k),k==='w'?1:2)} kg (Nachlauf ${ov} Imp.)`,'op')}});
+ if(grpA()>CAP.A&&AG.some(k=>SC.run[k])){AG.forEach(stop);log('Zuschlagwaage: Höchstlast überschritten, alle Verschlüsse zu','al')}
+ if(SC.ist.z+SC.fly.z>CAP.Z&&SC.run.z){stop('z');log('Zementwaage: Höchstlast überschritten','al')}}
 function dose(dt){const o=S.ord,aS=AG.reduce((s,k)=>s+SC.soll[k],0),aI=AG.reduce((s,k)=>s+SC.ist[k],0);
  if(SC.fault==='belt'&&aI>=aS*SC.trig&&AG.some(k=>SC.run[k])){SC.fault=null;raise('belt',{label:'Wiegeband'})}
  if(SC.fault==='bridge'&&SC.ist.z>=SC.trig){SC.fault=null;raise('bridge',{label:'Silo S'+(o.silo+1)})}
  if(SC.fault==='pump'&&SC.run.w){SC.fault=null;raise('pump')}
  if(S.silo[o.silo]<.12&&!F.silo&&SC.run.z)raise('silo',{j:o.silo,label:'S'+(o.silo+1)});
- if(hasF('gate')){const i=F.gate.meta.i,amt=300*dt*(.9+Math.random()*.2);SC.ist[AG[i]]+=amt;S.bins[i]=Math.max(0,S.bins[i]-amt/(BINT*1000))}
- C.forEach(c=>{const st=SC.run[c.k];if(!st)return;const i=AG.indexOf(c.k);
-  const amt=flowRate(c.k,st)*dt*(.94+Math.random()*.12);SC.ist[c.k]+=amt;
-  if(i>=0){S.bins[i]=Math.max(0,S.bins[i]-amt/(BINT*1000));if(S.bins[i]<=0&&!F.abriss)raise('abriss',{i,label:CN[c.k]});if(S.bins[i]<.3)ldrReq(i)}
-  if(c.k==='z'){S.silo[o.silo]-=amt*1.015/60000;S.siloCalc[o.silo]-=amt/60000}
-  if(o.mode==='auto'){const left=SC.soll[c.k]-SC.ist[c.k];if(st===1&&left<c.r)SC.run[c.k]=2;else if(st===2&&left<S.nl[c.k])stop(c.k)}
-  else if(SC.ist[c.k]>SC.soll[c.k]*1.6+1){stop(c.k);log(`${CN[c.k]}: Waage überlastet, abgeschaltet`,'al')}});
+ physics(dt);
+ if(o.mode==='auto')SOL.forEach(k=>{const st=SC.run[k];if(!st)return;const c=CK[k],left=SC.soll[k]-disp(k);if(st===1&&left<c.r*1.2)SC.run[k]=2;else if(st===2&&left<=S.nl[k])stop(k)});
  if(o.mode==='auto'&&C.every(c=>SC.done[c.k])&&!hasF('gate'))reqEmpty()}
-function reqEmpty(){if(!S.ord||SC.ph!=='dosing'||C.some(c=>SC.run[c.k]))return;if(hasF('gate')){log('Erst den klemmenden Verschluss schließen.','al');return}
+const busy=()=>C.some(c=>SC.run[c.k]||SC.learn[c.k])||SOL.some(k=>SC.g[k]>0);
+function reqEmpty(){if(!S.ord||SC.ph!=='dosing')return;if(hasF('gate')){log('Erst den klemmenden Verschluss schließen.','al');return}
+ if(busy()){log('Waagen noch nicht in Ruhe: erst alle Dosierungen stoppen und Waagen beruhigen lassen.','al');return}
  const miss=C.filter(c=>SC.ist[c.k]<=0&&SC.soll[c.k]>0).map(c=>CN[c.k]);if(miss.length)log('Nicht dosiert: '+miss.join(', '),'al');
  SC.ph='settle';SC.ts=1.5;SC.goEmpty=true;log(`Charge ${SC.n}: Waagen beruhigen sich`)}
 function startEmpty(){SC.ph='empty';SC.p=0;MX={ph:'fill',bt:SC,p:0,mix:0,pw:[],T:betonT(SC)};S.curves.push({n:SC.n,pts:MX.pw});log(`Charge ${SC.n}: Waagen entleeren in den Mischer`)}
@@ -630,14 +721,19 @@ function toOut(){if(MX.ph!=='mix')return;if(!TRK||TRK.ph!=='laden'){log('Kein Fa
 $('bMix').onclick=reqEmpty;$('bOut').onclick=toOut;
 
 function calc(bt){const r=S.ord.r,b=S.ord.b,dry=AG.map((k,i)=>bt.ist[k]/(1+bt.m[i])),ds=dry.reduce((a,c)=>a+c,0),wm=AG.reduce((s,k,i)=>s+bt.ist[k]-dry[i],0),wf=bt.ist.w+wm;
- return {wf,wm,ds,wz:bt.ist.z>0?wf/bt.ist.z:9,dz:bt.ist.z/(r.z*b)-1,dw:wf/(r.w*b)-1,da:ds/(r.a.reduce((a,c)=>a+c,0)*b)-1,df:bt.ist.f/(r.fm*b)-1}}
+ const dzm={};ZMK.forEach(k=>{const s=(r.zm[k]||0)*b;if(s>0)dzm[k]=bt.ist[k]/s-1});const dfs=Object.values(dzm),df=dfs.length?dfs.reduce((a,x)=>Math.abs(x)>Math.abs(a)?x:a,0):0;
+ return {wf,wm,ds,wz:bt.ist.z>0?wf/bt.ist.z:9,dz:bt.ist.z/(r.z*b)-1,dw:wf/(r.w*b)-1,da:ds/(r.a.reduce((a,c)=>a+c,0)*b)-1,dzm,df}}
 function betonT(bt){const m=calc(bt),z=bt.ist.z,g=m.ds,wa=bt.ist.w,wm=m.wm;
  return (.84*(z*ENV.cem+g*tAgg())+4.19*(wa*tWat()+wm*tAgg()))/(.84*(z+g)+4.19*(wa+wm))}
-function power(){if(MX.ph==='empty')return 0;const m=calc(MX.bt),r=S.ord.r,b=S.ord.b,base=26*b/3*Math.max(.4,1+(r.w-m.wf/b)/50+(r.fm-MX.bt.ist.f/b)*.08);
+const plast=(o,ist)=>((ist.fm||0)+.4*(ist.bv||0))/o.b,plastR=r=>(r.zm.fm||0)+.4*(r.zm.bv||0);
+function power(){if(MX.ph==='empty')return 0;const m=calc(MX.bt),r=S.ord.r,b=S.ord.b,base=26*b/3*Math.max(.4,1+(r.w-m.wf/b)/50+(plastR(r)-plast(S.ord,MX.bt.ist))*.08);
  if(MX.ph==='fill')return (base+30*b/3)*MX.p+4*Math.random();if(MX.ph==='out')return base*(1-MX.q)+3;return base+48*b/3*Math.exp(-MX.mix/7)+2*Math.random()}
-function record(){const o=S.ord,r=o.r,bt=MX.bt,m=calc(bt),lim=r.lim,am=Math.round(r.am+(m.wf/o.b-r.w)*5+m.df*r.fm*25+(Math.random()*14-7));
- const ok={z:Math.abs(m.dz)<=.03,w:Math.abs(m.dw)<=.03,a:Math.abs(m.da)<=.03,f:Math.abs(m.df)<=.05,wz:lim.w==null||m.wz<=lim.w+1e-9,t:MX.mix>=r.mt,s:o.silo===r.cem,k:am>=KO[r.ko][0]&&am<=KO[r.ko][1],T:MX.T>=5&&MX.T<=30};
- S.rows.push({n:bt.n,z:bt.ist.z,m,am,mix:MX.mix,f:bt.ist.f,T:MX.T,ok});renderProto()}
+const needLP=r=>r.ex.some(e=>e==='XF2'||e==='XF4');
+function record(){const o=S.ord,r=o.r,bt=MX.bt,m=calc(bt),lim=r.lim,b=o.b;
+ const am=Math.round(r.am+(m.wf/b-r.w)*5+(plast(o,bt.ist)-plastR(r))*25+(Math.random()*14-7));
+ const lps=(r.zm.lp||0)*b,air=1.4+(lps>0?3.6*bt.ist.lp/lps:0)+(Math.random()-.5)*.4;
+ const ok={z:Math.abs(m.dz)<=.03,w:Math.abs(m.dw)<=.03,a:Math.abs(m.da)<=.03,f:Object.values(m.dzm).every(x=>Math.abs(x)<=.05),wz:lim.w==null||m.wz<=lim.w+1e-9,t:MX.mix>=r.mt,s:o.silo===r.cem,k:am>=KO[r.ko][0]&&am<=KO[r.ko][1],L:!needLP(r)||air>=4.5,T:MX.T>=5&&MX.T<=30};
+ S.rows.push({n:bt.n,z:bt.ist.z,m,am,air,mix:MX.mix,zm:Object.fromEntries(ZMK.filter(k=>(r.zm[k]||0)>0).map(k=>[k,bt.ist[k]])),T:MX.T,ok});renderProto()}
 function finish(){const o=S.ord,rows=S.rows,nk=Object.keys(rows[0].ok).length,sc=Math.round(rows.reduce((s,x)=>s+Object.values(x.ok).filter(Boolean).length,0)/(rows.length*nk)*100);
  o.o.st='fertig';S.notes.unshift({no:o.no,id:o.id,kunde:o.o.k,o:o.o,fz:o.fz.id,r:o.r,silo:o.silo,V:o.V,nb:o.nb,mode:o.mode,end:S.clock,rows,sc});
  log(`Auftrag ${o.id} fertig, Lieferschein ${o.no}, Bewertung ${sc} %. ${o.fz.id} fährt aus.`);if(S.exam)apDone(sc);
@@ -673,14 +769,13 @@ function step(dt){const bz=berlin();S.clock=bz.s;S.tz=bz.tz;
   if(o.mode==='auto'&&MX.mix>=o.r.mt+5&&TRK&&TRK.ph==='laden'&&!hasF('drum'))toOut()}
  else if(MX.ph==='out'&&!hasF('flap')&&!hasF('motor')){MX.q+=dt/8;TRK.load=(S.disc+Math.min(1,MX.q))*o.b;
   if(MX.q>=1){record();S.disc++;MX={ph:'empty'};if(S.disc>=o.nb){finish();return}}}
- C.forEach(c=>mark(c.k,SC.ph==='dosing'&&SC.run[c.k]));mark('st',SC.ph==='settle'||SC.ph==='ready');mark('ch',SC.ph==='empty');mark('mx',MX.ph==='mix');mark('out',MX.ph==='out')}
+ C.forEach(c=>mark(c.k,SC.ph==='dosing'&&SC.q&&SC.q[c.k]>0));mark('st',SC.ph==='settle'||SC.ph==='ready');mark('ch',SC.ph==='empty');mark('mx',MX.ph==='mix');mark('out',MX.ph==='out')}
 
 // ---------- Darstellung ----------
 const PHS={idle:'leer',dosing:'Dosieren',settle:'Beruhigen',ready:'bereit',empty:'Entleeren'},PHM={empty:'leer',fill:'Befüllen',mix:'Mischen',out:'Entleeren'};
 const cl=(id,on,c='on')=>{const e=$(id);if(e)e.classList.toggle(c,!!on)},tx=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};
-function scaleVal(k){if(!S.ord||!SC.soll)return k==='z'?(S.tareRes||0):0;const f=SC.ph==='empty'?Math.max(0,1-SC.p*1.15):1;let v=SC.ist[k]*f;
- const flowing=SC.ph==='dosing'&&(SC.run[k]||(hasF('gate')&&AG[F.gate.meta.i]===k));if(flowing)v+=(Math.random()-.5)*(v*.006+1.5);if(SC.ph==='settle')v+=(Math.random()-.5)*SC.ts*(v*.002);
- return Math.max(0,v)+(k==='z'?(S.tareRes||0):0)}
+function scaleVal(k){if(!S.ord||!SC.soll)return k==='z'?(S.tareRes||0):0;const f=SC.ph==='empty'?Math.max(0,1-SC.p*1.15):1;
+ return Math.max(0,(CK[k].liq?lqDisp(k):disp(k))*f)+(k==='z'?(S.tareRes||0):0)}
 let fltT=0;
 function render(){const o=S.ord,act=!!o;
  tx('tClk',hms(S.clock)+' '+S.tz);tx('tAlm','Störungen '+S.alarms);cl('tAlm',S.alarms>0);
@@ -688,30 +783,23 @@ function render(){const o=S.ord,act=!!o;
  tx('sPh',act?o.id:'Bereit');tx('sCh',act?`${S.disc}/${o.nb} im Fahrmischer`:'–');tx('phx',act?o.fz.id:'');
  tx('sSc',act&&SC.n?`C${SC.n} · ${PHS[SC.ph]}`:PHS[SC.ph]);tx('sMx',MX.bt?`C${MX.bt.n} · ${PHM[MX.ph]}`:PHM[MX.ph]);
  AG.forEach((k,i)=>{const pf=S.probe===i;tx('vm'+i,pf?'FEHLER':nf(mAct[i]*100,1)+' %');$('iM'+i).classList.toggle('warn',!pf&&Math.abs((+$('iM'+i).value||0)-mAct[i]*100)>.3)});
- if(act&&SC.soll){C.forEach(c=>{if(!$('v_'+c.k))return;const ist=SC.ist[c.k],soll=SC.soll[c.k],d=c.k==='f'?2:0,tol=c.k==='f'?.05:.03,q=soll>0?ist/soll:0,bi=$('b_'+c.k);
-  tx('v_'+c.k,`${nf(scaleVal(c.k),d)} / ${nf(soll,d)}`);bi.style.width=Math.min(100,q*80)+'%';bi.className=q>1+tol?'hi':q>=1-tol?'ok':''})}
- else if(act)C.forEach(c=>{if($('v_'+c.k)){tx('v_'+c.k,'–');$('b_'+c.k).style.width='0'}});
- const hand=act&&o.mode==='hand';
- document.querySelectorAll('#rows button,#fp button[data-f="0"],#fp button[data-f="1"],#fp button[data-f="2"]').forEach(b=>{const k=b.dataset.k||S.fp,a=+(b.dataset.a??b.dataset.f),r=SC.run&&SC.run[k];
-  b.disabled=!hand||(SC.ph==='dosing'?(a===0?!r:r===a):!(SC.ph==='idle'&&a>0&&S.cur<o.nb))});
- $('bMix').disabled=!(hand&&SC.ph==='dosing'&&!C.some(c=>SC.run[c.k]));$('bOut').disabled=!(hand&&MX.ph==='mix'&&TRK&&TRK.ph==='laden');
- tx('bMix',SC.ph==='ready'&&MX.ph!=='empty'?'Waagen warten auf Mischer':'Waagen entleeren');
- if(S.fp&&!$('fp').hidden){const i=$('fpI');if(i)i.textContent=S.fp==='mix'?(MX.ph!=='empty'?`${PHM[MX.ph]} · ${nf(MX.mix||0)} s`:'leer'):(act&&SC.soll?`${nf(scaleVal(S.fp),S.fp==='f'?2:0)} / ${nf(SC.soll[S.fp],S.fp==='f'?2:0)} kg`:'kein Sollwert');
+ dosingRender(act,o);
+ if(S.fp&&!$('fp').hidden){const i=$('fpI');if(i)i.textContent=S.fp==='mix'?(MX.ph!=='empty'?`${PHM[MX.ph]} · ${nf(MX.mix||0)} s`:'leer'):(act&&SC.soll?`${nf(scaleVal(S.fp),CK[S.fp].liq?2:0)} / ${nf(SC.soll[S.fp],CK[S.fp].liq?2:0)} kg`:'kein Sollwert');
   const fm=$('fp').querySelector('[data-f="mix"]'),fo=$('fp').querySelector('[data-f="out"]');if(fm)fm.disabled=$('bMix').disabled;if(fo)fo.disabled=$('bOut').disabled}
- const run=k=>act&&SC.ph==='dosing'&&SC.run[k]&&!hasF('estop'),ch=SC.ph==='empty',p=SC.p||0,gi=hasF('gate')?F.gate.meta.i:-1;
+ const run=k=>act&&SC.ph==='dosing'&&(CK[k].liq?SC.q[k]>0:SC.g[k]>0)&&!hasF('estop'),ch=SC.ph==='empty',p=SC.p||0,gi=hasF('gate')?F.gate.meta.i:-1;
  AG.forEach((k,i)=>{cl('v10'+i,run(k)||gi===i);cl('v10'+i,gi===i,'flt');lvl('fl'+i,S.bins[i]);tx('vl'+i,nf(S.bins[i]*BINT,1)+' t')});
  const aRun=AG.some(run)||gi>=0,belt=hasF('belt');cl('fA',(aRun||(ch&&p<.5))&&!belt);cl('m110',(aRun||ch)&&!belt);cl('m110',belt,'flt');cl('fB',ch&&p>.15&&!belt);cl('m111',act&&!hasF('estop'));
- const sel=$('iSilo').value,zf=run('z')&&flowRate('z',SC.run.z)>0;
+ const sel=$('iSilo').value,zf=run('z')&&SC.q&&SC.q.z>0;
  SILO.forEach((_,j)=>{const on=run('z')&&o.silo===j;cl('v12'+j,on);cl('fZ'+j,on&&zf);cl('m12'+j,on&&zf);cl('m12'+j,on&&!zf,'flt');cl('al'+j,(hasF('bridge')||hasF('silo'))&&o&&o.silo===j);
   cl('sg'+j,(o?o.silo:+sel)===j&&(sel!==''||o),'selS');lvl('sf'+j,S.silo[j]);tx('vs'+j,nf(Math.max(0,S.silo[j])*100)+' %')});
  const wOn=run('w');cl('p130',wOn);cl('p130',wOn&&hasF('pump'),'flt');cl('v131',wOn);cl('fW',wOn);
  cl('v135',ch&&p<.6);cl('fW2',ch&&p<.6||ch&&p>.5&&p<.8);cl('v125',ch&&p>.1&&p<.7);cl('fZc',ch&&p>.1&&p<.7);
- cl('p140',run('f'));cl('v141',run('f'));cl('fF',run('f'));cl('v145',ch&&p>.5&&p<.8);cl('fF2',ch&&p>.5&&p<.8);
+ ZMK.forEach(k=>{cl('pZM_'+k,run(k));cl('vZM_'+k,run(k));cl('fZM_'+k,run(k))});cl('v145',ch&&p>.5&&p<.8);cl('fF2',ch&&p>.5&&p<.8);
  const es=hasF('estop'),ms=hasF('motor');cl('mxg',act&&!es&&!ms);cl('m201',act&&!es&&!ms);cl('m202',act&&!es&&!ms);cl('m202',ms,'flt');cl('esb',es);const fl=hasF('flap');cl('v200',MX.ph==='out'&&!fl);cl('v200',MX.ph==='out'&&fl,'flt');cl('fC',MX.ph==='out'&&!fl);
- tx('vWA',nf(AG.reduce((s,k)=>s+scaleVal(k),0))+' kg');tx('vWZ',nf(scaleVal('z'))+' kg');tx('vWW',nf(scaleVal('w'))+' kg');tx('vWF',nf(scaleVal('f'),2)+' kg');
+ tx('vWA',nf(AG.reduce((s,k)=>s+scaleVal(k),0))+' kg');tx('vWZ',nf(scaleVal('z'))+' kg');tx('vWW',nf(scaleVal('w'))+' kg');tx('vWF',nf(ZMK.reduce((s,k)=>s+scaleVal(k),0),2)+' kg');
  tx('vP',MX.ph!=='empty'&&act?nf(power(),1)+' kW':'– kW');tx('vMT',MX.ph==='mix'||MX.ph==='out'?nf(MX.mix)+' s':'– s');tx('vT',MX.T!=null&&MX.ph!=='empty'?nf(MX.T,1)+' °C':'– °C');
  // Fahrmischer, Ampel
- const e=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;let dx=2000;if(TRK){dx=TRK.ph==='ein'?760*(1-e(Math.min(1,TRK.t/6))):TRK.ph==='aus'?-1500*e(Math.min(1,TRK.t/6)):TRK.ph==='mis'?-70:0}
+ const e=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;let dx=2000;if(TRK){dx=TRK.ph==='ein'?-1450*(1-e(Math.min(1,TRK.t/6))):TRK.ph==='aus'?900*e(Math.min(1,TRK.t/6)):TRK.ph==='mis'?-70:0}
  $('trk').setAttribute('transform',`translate(${dx.toFixed(1)} 0)`);cl('dr',!!TRK&&!hasF('drum'));
  if(TRK){lvl('tf',TRK.load/TRK.f.cap);tx('vTr',`${nf(TRK.load,1)} / ${TRK.f.cap} m³`);tx('trkId',TRK.f.id)}
  const red=TRK&&TRK.ph==='laden';cl('ampR',red);cl('ampG',!red);
@@ -722,7 +810,7 @@ function render(){const o=S.ord,act=!!o;
 
 const pct=v=>(v>=0?'+':'')+nf(v*100,1)+' %';
 function rowsHTML(rows){return rows.length?rows.map(x=>{const c=k=>x.ok[k]?'good':'bad',all=Object.values(x.ok).every(Boolean);
- return `<tr><td>${x.n}</td><td class="r ${c('z')}">${nf(x.z)} (${pct(x.m.dz)})</td><td class="r ${c('w')}">${nf(x.m.wf)} (${pct(x.m.dw)})</td><td class="r ${c('a')}">${nf(x.m.ds)} (${pct(x.m.da)})</td><td class="r ${c('f')}">${nf(x.f,2)} (${pct(x.m.df)})</td><td class="r ${c('wz')}">${nf(x.m.wz,2)}</td><td class="r ${c('t')}">${nf(x.mix)} s</td><td class="r ${c('k')}">${x.am} mm</td><td class="r ${c('T')}">${x.T!=null?nf(x.T,1)+' °C':'–'}</td><td class="${all?'good':'bad'}">${all?'in Ordnung':'Abweichung'}${x.ok.s?'':' · falscher Zement'}</td></tr>`}).join(''):'<tr><td colspan="10" style="color:var(--mut)">Noch keine Charge.</td></tr>'}
+ return `<tr><td>${x.n}</td><td class="r ${c('z')}">${nf(x.z)} (${pct(x.m.dz)})</td><td class="r ${c('w')}">${nf(x.m.wf)} (${pct(x.m.dw)})</td><td class="r ${c('a')}">${nf(x.m.ds)} (${pct(x.m.da)})</td><td class="r ${c('f')}">${Object.entries(x.zm||{}).map(([k,v])=>`${ZM.find(z=>z.k===k).typ} ${nf(v,2)}`).join(' · ')||'–'}${Object.keys(x.zm||{}).length?` (${pct(x.m.df)})`:''}</td><td class="r ${c('wz')}">${nf(x.m.wz,2)}</td><td class="r ${c('t')}">${nf(x.mix)} s</td><td class="r ${c('k')}">${x.am} mm</td><td class="r ${c('L')}">${x.air!=null?nf(x.air,1)+' %':'–'}</td><td class="r ${c('T')}">${x.T!=null?nf(x.T,1)+' °C':'–'}</td><td class="${all?'good':'bad'}">${all?'in Ordnung':'Abweichung'}${x.ok.s?'':' · falscher Zement'}</td></tr>`}).join(''):'<tr><td colspan="11" style="color:var(--mut)">Noch keine Charge.</td></tr>'}
 function renderProto(){$('pBody').innerHTML=rowsHTML(S.rows)}
 function tips(n){const r=n.r,T=[],any=k=>n.rows.some(x=>!x.ok[k]);
  if(any('s'))T.push(`Falscher Zement: verlangt ist ${SILO[r.cem]} aus S${r.cem+1}. Lieferung sperren.`);
@@ -730,7 +818,8 @@ function tips(n){const r=n.r,T=[],any=k=>n.rows.some(x=>!x.ok[k]);
  if(any('w'))T.push('Wirksames Wasser außerhalb ±3 %. Feuchte mit Sonde abgleichen.');
  if(any('z'))T.push('Zement außerhalb ±3 %. Früher auf Fein, Nachlauf einplanen.');
  if(any('a'))T.push('Gesteinskörnung außerhalb ±3 % (trocken).');
- if(any('f'))T.push('Fließmittel außerhalb ±5 %. Nur fein dosieren.');
+ if(any('f'))T.push('Zusatzmittel außerhalb ±5 %. Impulsraster beachten und rechtzeitig stoppen.');
+ if(any('L'))T.push('Luftgehalt unter 4,5 %: LP-Mittel zu knapp dosiert. Ohne ausreichenden Luftgehalt ist der Beton nicht frost-tausalz-beständig.');
  if(any('t'))T.push(`Mischzeit unter ${r.mt} s (Vorgabe der Rezeptur).`);
  if(any('k'))T.push(`Ausbreitmaß außerhalb ${r.ko} (${KO[r.ko].join('–')} mm).`);
  if(any('T'))T.push('Frischbetontemperatur außerhalb 5–30 °C. Bei Kälte Warmwasser einschalten.');
@@ -742,7 +831,7 @@ function renderNotes(){if(!S.notes.length)return;const sel=Math.min(S.lsSel||0,S
  <div class="ls"><div><span>Bewertung</span><b class="score" style="color:${n.sc>=90?'var(--run)':n.sc>=70?'var(--agg)':'var(--bad)'}">${n.sc} %</b></div><div><span>Kunde</span>${esc(n.kunde)}</div><div><span>Baustelle</span>${esc(n.o.bs)}</div><div><span>Bauteil</span>${esc(n.o.bt)}</div><div><span>Einbau · Fuhre</span>${esc(n.o.ein)} · ${n.o.fu}</div><div><span>Fahrzeug</span>${esc(n.fz)}</div>
  <div><span>Sorte</span>${r.fk} · ${r.ko} · GK ${r.gk}</div><div><span>Exposition · Feuchte</span>${r.exn} · ${r.wk}</div><div><span>Zement</span>S${n.silo+1} · ${SILO[n.silo]}</div>
  <div><span>Menge</span>${nf(n.V,1)} m³ · ${n.nb} Charge${n.nb>1?'n':''}</div><div><span>Datum · Beladeende</span>${today} · ${hms(n.end)}</div><div><span>Ankunft ca. · Entladung bis</span>${hms(n.end+n.o.fa*60)} · ${hms(n.end+5400)}</div>${n.o.bem?`<div><span>Bemerkung</span>${esc(n.o.bem)}</div>`:''}</div>
- <div class="scroll"><table style="min-width:760px"><thead><tr><th>Charge</th><th class="r">Zement kg</th><th class="r">Wasser wirks. kg</th><th class="r">Gesteinsk. trocken kg</th><th class="r">FM kg</th><th class="r">w/z</th><th class="r">Mischzeit</th><th class="r">Ausbreitmaß</th><th class="r">Temp.</th><th>Ergebnis</th></tr></thead><tbody>${rowsHTML(n.rows)}</tbody></table></div><ul>${tips(n)}</ul></div>`}
+ <div class="scroll"><table style="min-width:760px"><thead><tr><th>Charge</th><th class="r">Zement kg</th><th class="r">Wasser wirks. kg</th><th class="r">Gesteinsk. trocken kg</th><th class="r">Zusatzmittel kg</th><th class="r">w/z</th><th class="r">Mischzeit</th><th class="r">Ausbreitmaß</th><th class="r">Luft</th><th class="r">Temp.</th><th>Ergebnis</th></tr></thead><tbody>${rowsHTML(n.rows)}</tbody></table></div><ul>${tips(n)}</ul></div>`}
 $('lsList').onclick=e=>{const b=e.target.closest('[data-ls]');if(b){S.lsSel=+b.dataset.ls;renderNotes()}};
 
 // ---------- Diagramme ----------
@@ -753,7 +842,7 @@ function drawCharts(){if($('v-prozess').hidden)return;
   const mt=S.ord?S.ord.r.mt:30,xm2=xm;s+=`<line x1="${X(mt)}" x2="${X(mt)}" y1="${pt}" y2="${H-pb}" stroke="var(--bad)" stroke-dasharray="4 4"/><text x="${X(mt)+4}" y="${pt+12}" style="fill:var(--bad)">${mt} s</text>`;
   S.curves.forEach((c,i)=>{if(c.pts.length>1){s+=`<polyline fill="none" stroke="${COL[i%6]}" stroke-width="3" points="${c.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;const l=c.pts[c.pts.length-1];s+=`<text x="${Math.min(X(l[0])+4,W-30)}" y="${Y(l[1])-7}" style="fill:${COL[i%6]};font-weight:700">C${c.n}</text>`}});
   k.innerHTML=s}
- const a=$('chA'),W2=a.clientWidth,H2=a.clientHeight;if(W2>0){const r0=S.ord?S.ord.r:null,rows=[...AG.filter(k=>r0?r0.a[AG.indexOf(k)]>0:AG.indexOf(k)<3).map(k=>[k,CN[k].replace('Splitt','Spl.'),'agg']),['z','Zement','cem'],['w','Wasser','wat'],['f','FM','fm'],['st','Beruhigen','mut'],['ch','Waagen→Mischer','sel'],['mx','Mischen','sel'],['out','Entleeren','con']],pl=W2<420?78:100,pr=10,pb=20,rh=(H2-pb-4)/rows.length,win=90,t1=Math.max(win,T0),t0=t1-win,X=t=>pl+(W2-pl-pr)*(t-t0)/win;
+ const a=$('chA'),W2=a.clientWidth,H2=a.clientHeight;if(W2>0){const r0=S.ord?S.ord.r:null,rows=[...AG.filter(k=>r0?r0.a[AG.indexOf(k)]>0:AG.indexOf(k)<3).map(k=>[k,CN[k].replace('Splitt','Spl.'),'agg']),['z','Zement','cem'],['w','Wasser','wat'],...ZMK.filter(k=>r0?(r0.zm[k]||0)>0:k==='fm').map(k=>[k,ZM.find(z=>z.k===k).typ,'fm']),['st','Beruhigen','mut'],['ch','Waagen→Mischer','sel'],['mx','Mischen','sel'],['out','Entleeren','con']],pl=W2<420?78:100,pr=10,pb=20,rh=(H2-pb-4)/rows.length,win=90,t1=Math.max(win,T0),t0=t1-win,X=t=>pl+(W2-pl-pr)*(t-t0)/win;
   let s='';for(let t=Math.ceil(t0/15)*15;t<=t1;t+=15)s+=`<line x1="${X(t)}" x2="${X(t)}" y1="4" y2="${H2-pb}" stroke="var(--ln)"/><text x="${X(t)}" y="${H2-5}" text-anchor="middle">${t}</text>`;
   rows.forEach(([k2,n,m],i)=>{const y=4+i*rh;s+=`<text x="${pl-6}" y="${y+rh/2+4}" text-anchor="end">${n}</text>`;(SEG[k2]||[]).forEach(g=>{if(g[1]<t0)return;const x0=X(Math.max(g[0],t0));s+=`<rect x="${x0}" y="${y+rh*.18}" width="${Math.max(2,X(g[1])-x0)}" height="${rh*.64}" rx="2" fill="var(--${m})"/>`})});
   a.innerHTML=s}}
