@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prüfungssimulator Transportbeton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nüchtern und formal wie ein Prüfungsraum; keine Ablenkung, klare Anweisungen
+   IDEA: Aufgabenheft auf Papier plus Markierungsbogen mit Kästchen 1 bis 5, daneben die Uhr der Aufsicht
+   PICTURE: das aufgeschlagene Aufgabenheft mit Markierungsbogen rechts daneben
+   COLOUR and TYPE: Papierweiß, Druckschwarz, Formularrot für den Markierungsbogen, Blau für Auswahl; IBM Plex Sans + Plex Mono
+   LAYOUT: Deckblatt mit Prüfungsbereichen; in der Prüfung Heft links, Bogen rechts (unter 900 px darunter) */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4de,#121212);--paper:light-dark(#fffefb,#1c1c1c);--ink:light-dark(#141414,#e8e6e1);--mut:light-dark(#5b5b5b,#a6a39d);--ln:light-dark(#cfcac1,#3a3835);--form:light-dark(#c8102e,#ff5a6e);--formbg:light-dark(#fdf0f1,#2a1518);--sel:light-dark(#0b57d0,#7aa7ff);--ok:light-dark(#1d7a3a,#5cc77d);--bad:light-dark(#c8102e,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 10px;text-wrap:balance;hyphens:auto;overflow-wrap:break-word}h2{font-size:24px;line-height:1.15;margin:0 0 10px}h3{font-size:18px;margin:0 0 6px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}button.pri{background:var(--ink);color:var(--paper)}button.red{background:var(--form);border-color:var(--form);color:#fff}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.mono{font-family:"IBM Plex Mono",monospace}.mut{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:860px){.cover{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--paper);border:1px solid var(--ln);box-shadow:0 2px 0 var(--ln),0 18px 40px -24px #0006;padding:clamp(18px,3vw,34px)}
+.head{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px;font-size:14px}
+.head b{font-size:15px}
+.areas{display:grid;gap:10px}
+.area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;border:1.5px solid var(--ln);padding:12px 14px;background:var(--paper)}
+.area h3{margin:0}.area p{margin:0;font-size:14px;color:var(--mut)}.area .res{grid-column:1/-1;font-size:14px}
+.rules li{margin-bottom:6px}.legend{font-size:13px;color:var(--mut);margin-top:18px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.sum div{border:1.5px solid var(--ink);padding:8px 10px}.sum span{display:block;font-size:12px;color:var(--mut)}.sum b{font:700 24px "IBM Plex Mono",monospace}
+@media(max-width:520px){.sum{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="vCover" class="wrap">
+<div class="cover">
+<div class="sheet">
+<div class="head"><b>Abschlussprüfung · Mischanlage</b><span>Übungsfassung</span></div>
+<h1>Verfahrensmechaniker/-in in der Steine- und Erdenindustrie, Fachrichtung Transportbeton</h1>
+<p>Prüfungssimulator für die Mischanlage: praktische Prüfung am Leitstand mit realistischer Dosierphysik, dazu der schriftliche Teil mit Aufgabenheft mit gebundenen und ungebundenen Aufgaben, Markierungsbogen, Abwahl, Vorgabezeit und Auswertung nach dem 100-Punkte-Schlüssel.</p>
+<div class="sum" id="sum"></div>
+<div class="area" style="border:2px solid var(--form);margin-top:16px"><div><h3>Praktische Prüfung an der Mischanlage</h3><p>60 min · Auftrag lesen, Sollwerte je Charge berechnen, Anlage sicher anfahren, Chargen im Handbetrieb dosieren und mischen, Störungen beheben, Fragen des Prüfungsausschusses beantworten, Chargen kontrollieren und dokumentieren.</p></div><button type="button" class="pri" id="bPrak">Beginnen</button><div class="res" id="prakRes"></div></div>
+<h2 style="margin-top:20px">Schriftliche Prüfungsbereiche</h2>
+<div class="areas" id="areas"></div>
+<p class="legend">Übungsaufgaben in eigener Formulierung, keine Original-Prüfungsaufgaben. Ergebnisse bleiben nur in diesem Browser gespeichert.</p>
+</div>
+<div class="sheet">
+<div class="head"><b>Bearbeitungshinweise</b><span>Bitte vor Beginn lesen</span></div>
+<ol class="rules">
+<li><b>Gebundene Aufgaben</b> haben fünf Auswahlantworten, genau eine ist richtig. Trage die Nummer der richtigen Antwort im Markierungsbogen ein.</li>
+<li><b>Abwahl:</b> In jedem Prüfungsbereich ist eine feste Zahl gebundener Aufgaben abzuwählen. Mit ★ gekennzeichnete Aufgaben sind nicht abwählbar. Wählst du zu wenige ab, werden die letzten abwählbaren Aufgaben nicht gewertet.</li>
+<li><b>Ungebundene Aufgaben</b> beantwortest du in eigenen Worten, bei Rechnungen mit Lösungsweg. Nach der Abgabe bewertest du sie anhand der Musterlösung und der Bewertungspunkte selbst, so wie es sonst der Prüfungsausschuss tut.</li>
+<li><b>Hilfsmittel:</b> Taschenrechner und Tabellenbuch sind erlaubt.</li>
+<li><b>Zeit:</b> Die Vorgabezeit läuft ab dem Start. Bei Ablauf wird automatisch abgegeben.</li>
+<li><b>Wertung:</b> gebundene und ungebundene Aufgaben je 50 % des Prüfungsbereichs. In der Kenntnisprüfung zählt Technologie doppelt.</li>
+</ol>
+<h3 style="margin-top:18px">Notenschlüssel</h3>
+<table style="width:100%;border-collapse:collapse;font-size:14px" class="mono"><tbody>
+<tr><td>100–92</td><td>sehr gut</td></tr><tr><td>91–81</td><td>gut</td></tr><tr><td>80–67</td><td>befriedigend</td></tr><tr><td>66–50</td><td>ausreichend</td></tr><tr><td>49–30</td><td>mangelhaft</td></tr><tr><td>29–0</td><td>ungenügend</td></tr></tbody></table>
+</div>
+</div>
+</main>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px max(3vw,12px)}
+.bar b{font-size:16px}.bar .sp{flex:1}.bar .clock{font:700 20px "IBM Plex Mono",monospace;padding:2px 10px;border:1.5px solid var(--paper)}.bar .clock.low{background:var(--form);border-color:var(--form)}
+.bar button{min-height:38px;background:transparent;color:var(--paper);border-color:var(--paper)}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}@media(max-width:900px){.exam{grid-template-columns:minmax(0,1fr)}}
+.q .no{font:700 15px "IBM Plex Mono",monospace;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.q .no .tag{font:600 12px "IBM Plex Sans",sans-serif;border:1px solid var(--ln);padding:1px 8px;border-radius:10px;color:var(--mut)}
+.q .t{font-size:17px;margin:0 0 14px;white-space:pre-line}
+.q table{border-collapse:collapse;margin:4px 0 14px;font-size:14px}.q td,.q th{border:1px solid var(--ln);padding:4px 10px;text-align:left}
+.opts{display:grid;gap:8px}.opts button{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:center;text-align:left;font-weight:500;min-height:52px;padding:8px 12px}
+.opts button b{font:700 15px "IBM Plex Mono",monospace;width:30px;height:30px;border:2px solid var(--form);color:var(--form);display:grid;place-items:center}
+.opts button[aria-pressed=true]{border-color:var(--sel);background:light-dark(#eef3ff,#16203a)}.opts button[aria-pressed=true] b{background:var(--form);color:#fff}
+textarea{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--ln);background:light-dark(#fff,#151515);font-size:16px;resize:vertical;line-height:1.5}
+.nav{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.nav button{flex:1 1 140px}
+.abw{margin-top:12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<style>
+.mb{position:sticky;top:64px;background:var(--formbg);border:2px solid var(--form);padding:12px;color:var(--ink)}
+.mb h3{color:var(--form);font-size:15px;margin:0 0 8px;letter-spacing:.02em}
+.mbg{display:grid;grid-template-columns:2.6em repeat(5,minmax(0,1fr)) 2.4em;gap:3px;align-items:center;font:500 12px "IBM Plex Mono",monospace}
+.mbg .h{color:var(--form);text-align:center;font-weight:700}
+.mbg button{min-height:28px;padding:0;border:1.5px solid var(--form);background:light-dark(#fff,#1a1a1a);border-radius:2px;font:700 11px "IBM Plex Mono",monospace;color:var(--form)}
+.mbg button.on{background:var(--form);color:#fff}.mbg button.cur{outline:2px solid var(--sel)}
+.mbg .n{cursor:pointer;text-align:right;padding-right:4px;min-height:28px;display:flex;align-items:center;justify-content:flex-end}.mbg .n.cur{color:var(--sel);font-weight:700}
+.mbg .x{border-style:dashed}.mbg .x.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ung{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.ung button{min-height:32px;min-width:42px;padding:0 6px;font:700 12px "IBM Plex Mono",monospace;border-color:var(--form);color:var(--form)}.ung button.on{background:var(--form);color:#fff}.ung button.cur{outline:2px solid var(--sel)}
+.mb .cnt{font-size:12px;margin-top:8px;color:var(--mut)}
+</style>
+<div id="vExam" hidden>
+<div class="bar"><b id="exTitle"></b><span class="sp"></span><span id="exInfo" style="font-size:14px"></span><span class="clock" id="clock">00:00</span><button type="button" id="bAbort">Abbrechen</button></div>
+<div class="wrap exam">
+<div><div class="sheet q" id="qBox"></div><div class="nav"><button type="button" id="bPrev">Zurück</button><button type="button" id="bNext">Weiter</button><button type="button" class="red" id="bSubmit">Prüfung abgeben</button></div><p class="mut" id="submitHint" style="font-size:14px"></p></div>
+<aside class="mb" aria-label="Markierungsbogen"><h3>MARKIERUNGSBOGEN · GEBUNDENE AUFGABEN</h3><div class="mbg" id="mbg"></div><div class="cnt" id="mbCnt"></div><h3 style="margin-top:14px">UNGEBUNDENE AUFGABEN</h3><div class="ung" id="ung"></div></aside>
+</div>
+</div>
+
+<style>
+.rv{border-left:4px solid var(--ln);padding:10px 14px;margin:10px 0;background:var(--paper)}.rv.ok{border-color:var(--ok)}.rv.no{border-color:var(--bad)}.rv.ab{border-color:var(--mut);opacity:.75}
+.rv p{margin:4px 0}.crit{display:grid;gap:6px;margin-top:8px}.crit label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;font-size:15px;padding:6px 8px;border:1px solid var(--ln);background:light-dark(#fafaf7,#181818);cursor:pointer}
+.crit input{width:22px;height:22px;margin:2px 0 0}.ans{white-space:pre-wrap;background:light-dark(#f4f2ec,#151515);padding:8px;border:1px dashed var(--ln);font-size:15px}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.score div{border:1.5px solid var(--ink);padding:10px}.score span{display:block;font-size:12px;color:var(--mut)}.score b{font:700 26px "IBM Plex Mono",monospace}
+@media(max-width:640px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.steps{display:flex;gap:4px;flex-wrap:wrap}.steps span{font-size:13px;padding:3px 10px;border:1px solid var(--paper);opacity:.55}.steps span.on{opacity:1;background:var(--paper);color:var(--ink);font-weight:700}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}@media(max-width:960px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
+.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th,.tb td{border-bottom:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:middle}.tb th{font-size:13px;color:var(--mut);font-weight:600}.tb td.r,.tb th.r{text-align:right;white-space:nowrap}
+.tb input,.tb select{width:100%;max-width:150px;min-height:42px;padding:0 8px;border:1.5px solid var(--ln);background:light-dark(#fff,#151515);font-size:16px}
+.tb input.ok{border-color:var(--ok);background:light-dark(#eef8f1,#13261a)}.tb input.no{border-color:var(--bad);background:light-dark(#fdf0f1,#2a1518)}
+.chk label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border:1px solid var(--ln);margin-bottom:6px;cursor:pointer;background:var(--paper)}.chk input{width:22px;height:22px;margin:1px 0 0}
+.hmi{display:grid;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.eq{border:1.5px solid var(--ln);background:var(--paper);padding:8px 10px;position:relative}.eq h4{margin:0;font-size:13px;color:var(--mut);font-weight:600}.eq .v{font:700 22px "IBM Plex Mono",monospace}
+.eq .led{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#555;border:1px solid #222}.eq .led.on{background:#21c45a;box-shadow:0 0 6px #21c45a}.eq .led.flt{background:#e5252a;box-shadow:0 0 6px #e5252a}
+.disp{background:#111;color:#ffcf4a;font:700 24px "IBM Plex Mono",monospace;padding:6px 10px;text-align:right}.disp small{display:block;font:500 11px "IBM Plex Sans",sans-serif;color:#9aa;text-align:left}
+.lvl{height:8px;background:var(--ln);margin-top:4px}.lvl i{display:block;height:100%;background:var(--ink)}
+.ctl{display:grid;gap:0}.cr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(80px,1fr) auto;gap:4px 10px;align-items:center;padding:6px;border-bottom:1px solid var(--ln);border-left:4px solid transparent}.cr.run{border-left-color:#21c45a;background:light-dark(#eef8f1,#13261a)}
+.cr .n{font-weight:600;font-size:14px}.cr .n small{display:block;font-weight:400;color:var(--mut)}.cr .v{font:500 13px "IBM Plex Mono",monospace;text-align:right}.cr .b{display:flex;gap:4px}.cr .b button{min-height:42px;min-width:58px;padding:0 6px}
+.cbar{position:relative;height:10px;background:var(--ln)}.cbar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.cbar i.ok{background:var(--ok)}.cbar i.hi{background:var(--bad)}.cbar b{position:absolute;top:-2px;bottom:-2px;left:calc(80% - 2.4%);width:4.8%;border-inline:2px solid var(--form)}
+@media(max-width:700px){.cr{grid-template-columns:minmax(0,1fr) auto}.cr .cbar,.cr .b{grid-column:1/-1}.cr .b button{flex:1}}
+.flt{border:2px solid var(--bad);padding:10px;background:light-dark(#fdf0f1,#2a1518);display:grid;gap:6px}.flt button{min-height:44px}
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:20;padding:16px}.modal .sheet{max-width:620px;width:100%}
+.log{font:13px "IBM Plex Mono",monospace;max-height:180px;overflow:auto;background:light-dark(#f4f2ec,#151515);padding:8px;border:1px solid var(--ln)}.log div{padding:2px 0;border-bottom:1px dashed var(--ln)}.log .al{color:var(--bad);font-weight:700}
+.bw td:last-child,.bw th:last-child{text-align:right}
+</style>
+<div id="vPrak" hidden>
+<div class="bar"><b>Praktische Prüfung · Mischanlage</b><span class="steps" id="pSteps"></span><span class="sp"></span><span class="clock" id="pClock">60:00</span><button type="button" id="pAbort">Abbrechen</button></div>
+<div class="wrap" id="pBody"></div>
+</div>
+<div class="modal" id="pModal" hidden><div class="sheet" id="pModalBox"></div></div>
+
+<div id="vRes" hidden>
+<div class="bar"><b id="resTitle"></b><span class="sp"></span><button type="button" id="bBack">Zur Übersicht</button></div>
+<div class="wrap"><div class="sheet" id="resBox"></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>(+v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=(a,b,st=1)=>Math.round((a+Math.random()*(b-a))/st)*st;
+const tbl=(h,r)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+// g(text, [5 Antworten], Index richtig, nicht abwählbar?)
+const g=(t,o,a,n)=>({t,o,a,n:!!n});
+// u(text, Punkte je Kriterium, Kriterien, Musterlösung)
+const u=(t,crit,mus)=>({t,crit,mus});
+function numOpts(v,d,unit,alt){const f=x=>nf(x,d)+(unit?' '+unit:'');let s=new Set([f(v)]);const c=[...(alt||[]),v*1.1,v*.9,v*2,v/2,v*1.25,v*.8].map(x=>f(x));for(const x of c){if(s.size>=5)break;s.add(x)}const o=shuffle([...s].slice(0,5));return {o,a:o.indexOf(f(v))}}
+const gn=(t,v,d,unit,alt,n)=>{const r=numOpts(v,d,unit,alt);return g(t,r.o,r.a,n)};
+
+const BANK={
+tech:{n:'Technologie',min:120,ab:3,mk:()=>({G:[
+ g('Ein Frischbeton hat ein Ausbreitmaß von 520 mm. Welcher Konsistenzklasse entspricht das?',['F2','F3','F4','F5','F6'],2),
+ g('Nach welcher Norm wird der Ausbreitversuch durchgeführt?',['DIN EN 12350-2','DIN EN 12350-5','DIN EN 12350-7','DIN EN 197-1','DIN EN 12620'],1),
+ g('Wie oft wird die Platte beim Ausbreitversuch angehoben und fallen gelassen?',['5-mal','10-mal','15-mal','20-mal','25-mal'],2),
+ g('Welche Kantenlänge hat der übliche Probewürfel für die Druckfestigkeitsprüfung?',['100 mm','120 mm','150 mm','200 mm','300 mm'],2),
+ g('In welchem Alter wird die Festigkeitsklasse im Regelfall nachgewiesen?',['2 Tage','7 Tage','14 Tage','28 Tage','56 Tage'],3),
+ g('Was gibt die Zahl 37 in der Festigkeitsklasse C30/37 an?',['Zylinderdruckfestigkeit in N/mm²','Würfeldruckfestigkeit in N/mm²','Biegezugfestigkeit in N/mm²','Zementgehalt in dkg/m³','Größtkorn in mm'],1),
+ g('Welcher Zement ist ein Hochofenzement?',['CEM I','CEM II/A-LL','CEM III/A','CEM IV/B','CEM V/A'],2),
+ g('Wofür steht der Buchstabe R in CEM I 42,5 R?',['Rasche Erstarrung','Hohe Anfangsfestigkeit','Reduzierter Wasseranspruch','Recyclinganteil','Resistent gegen Sulfat'],1),
+ g('Welche Aufgabe hat ein Luftporenbildner?',['Er beschleunigt die Erhärtung','Er senkt den Zementgehalt','Er erzeugt Mikroluftporen für den Frost-Tausalz-Widerstand','Er verringert das Schwinden','Er färbt den Beton'],2),
+ g('Wann wird ein Verzögerer eingesetzt?',['Bei kurzen Fahrzeiten im Winter','Bei hohen Temperaturen oder langen Transport- und Einbauzeiten','Bei jedem Sichtbeton','Zur Senkung des w/z-Werts','Für Unterwasserbeton als Ersatz für Zement'],1),
+ g('Welche Expositionsklassen beschreiben Frostangriff mit Taumittel?',['XF1 und XF3','XF2 und XF4','XD1 und XD2','XC3 und XC4','XA1 und XA2'],1),
+ g('Auf welchem Messprinzip beruhen die meisten Wägezellen in Mischanlagen?',['Induktion','Kapazitive Füllstandsmessung','Dehnungsmessstreifen','Ultraschall','Radar'],2),
+ g('Womit wird die Sandfeuchte in Mischanlagen meist laufend gemessen?',['Darrprobe bei jeder Charge','Mikrowellen-Feuchtesonde im Bunker','Thermometer','Sichtkontrolle','Schwimmerschalter'],1),
+ g('Woran erkennt die Steuerung beim Mischen die Konsistenz?',['Am Füllstand im Silo','An der Leistungsaufnahme des Mischerantriebs','An der Wassertemperatur','Am Gewicht der Zementwaage','An der Uhrzeit'],1),
+ g('Was ist nach dem Betätigen eines Not-Aus vor dem Wiederanlauf erforderlich?',['Nichts, die Anlage läuft selbstständig weiter','Ursache beseitigen, Not-Aus entriegeln und den Wiederanlauf bewusst quittieren','Sicherungen tauschen','Mischer mit Wasser füllen','Den Lieferschein stornieren'],1,1),
+ g('Warum sind beim Umgang mit Frischbeton Schutzhandschuhe und Schutzbrille vorgeschrieben?',['Beton ist brennbar','Zementleim ist stark alkalisch und kann Verätzungen verursachen','Beton enthält Asbest','Wegen der Lärmbelastung','Wegen elektrostatischer Aufladung'],1,1),
+ g('Was ist die erste Maßnahme, bevor ein Mischer zur Reinigung betreten wird?',['Mischer mit Wasser spülen','Antrieb freischalten und gegen Wiedereinschalten sichern','Licht einschalten','Mischklappe öffnen','Kollegen per Funk informieren'],1,1),
+ g('Wie wird Restwasser aus der Fahrzeugreinigung im Betonwerk üblicherweise verwertet?',['Ungeklärt in den Kanal geleitet','Aufbereitet und anteilig als Zugabewasser wiederverwendet','Verdampft','Als Sonderabfall entsorgt','Auf dem Gelände versickert'],1),
+ g('Welche Maßnahme spart bei Druckluft am meisten Energie?',['Netzdruck erhöhen','Leckagen finden und beseitigen','Kompressor dauernd laufen lassen','Leitungen verlängern','Kondensat im Netz lassen'],1),
+ g('Welche Angabe gehört NICHT auf den Lieferschein für Transportbeton?',['Festigkeitsklasse','Uhrzeit der Beladung','Größtkorn','Expositionsklassen','Stundenlohn des Fahrers'],4),
+ g('Bis wann muss Transportbeton im Regelfall vollständig entladen sein?',['30 min nach Wasserzugabe','60 min nach Wasserzugabe','90 min nach Wasserzugabe','120 min nach Wasserzugabe','3 h nach Wasserzugabe'],2,1),
+ g('Zu welcher Mischerart gehört der Doppelwellenmischer?',['Freifallmischer','Zwangsmischer','Kippmischer','Durchlaufmischer ohne Werkzeuge','Trommelmischer'],1),
+ g('Welche Dosiertoleranz gilt für Zusatzmittel?',['±1 %','±2 %','±3 %','±5 %','±10 %'],3,1),
+ g('Was kennzeichnet Werkfrischmörtel?',['Er wird aus Sackware auf der Baustelle gemischt','Er wird im Werk gebrauchsfertig gemischt und ist durch Verzögerer lange verarbeitbar','Er besteht nur aus Kalk','Er wird trocken geliefert und vor Ort angemacht','Er darf keine Zusatzmittel enthalten'],1),
+ g('Was bedeutet die Bezeichnung 8/16 bei einer Gesteinskörnung?',['8 % Feinanteil, 16 % Feuchte','Kleinstes Korn 8 mm, größtes Korn 16 mm','Kornrohdichte 8 bis 16 kg/dm³','8 bis 16 Minuten Siebdauer','Festigkeit 8 bis 16 N/mm²'],1),
+ g('Welche Frischbetontemperatur darf beim Einbau im Regelfall nicht unterschritten werden?',['0 °C','+3 °C','+5 °C','+10 °C','+15 °C'],2),
+ g('Mit welchem Verfahren wird der Luftgehalt von Frischbeton meist geprüft?',['Druckausgleichsverfahren','Darrverfahren','Siebanalyse','Rückprallhammer','Setzmaß'],0),
+ g('Welche Trockenrohdichte hat Normalbeton?',['unter 800 kg/m³','800–2000 kg/m³','2000–2600 kg/m³','2600–3200 kg/m³','über 3200 kg/m³'],2),
+ g('Welcher Betonzusatzstoff wirkt puzzolanisch (Typ II)?',['Kalksteinmehl','Quarzmehl','Steinkohlenflugasche','Pigment','Glasfasern'],2),
+ g('Wozu dient der Filter auf dem Zementsilo?',['Er kühlt den Zement','Er hält Staub beim pneumatischen Befüllen zurück','Er misst den Füllstand','Er verhindert Brückenbildung','Er trocknet den Zement'],1)],
+ U:[
+ u('Beschreiben Sie den Ablauf des Ausbreitversuchs vom Befüllen der Form bis zum Ergebnis.',[['Ausbreittisch und Form waagerecht aufstellen und anfeuchten',1],['Form in zwei Lagen füllen, jede Lage mit dem Stab verdichten',2],['Überstand abstreichen, Form senkrecht abziehen',1],['Tischplatte 15-mal anheben und fallen lassen',2],['Zwei Durchmesser rechtwinklig zueinander messen',2],['Mittelwert bilden, auf 10 mm runden, Konsistenzklasse zuordnen',2]],'Tisch und Form waagerecht, feucht. Zwei Lagen einfüllen und je Lage verdichten, abstreichen, Form abziehen, 15 Hubstöße. Zwei rechtwinklige Durchmesser messen, Mittelwert gerundet = Ausbreitmaß, Klasse F1–F6 zuordnen.'),
+ u('Nennen Sie vier Ursachen für Dosierabweichungen an der Zuschlag- oder Zementwaage und je eine Gegenmaßnahme.',[['Nachlauf / Material im freien Fall – rechtzeitig auf Fein, Nachlaufkorrektur',2.5],['Falsche Feuchtekorrektur – Sondenwerte prüfen, Darrprobe',2.5],['Brückenbildung oder Materialabriss – belüften, Bunker füllen',2.5],['Waage nicht tariert, Anbackungen, Verschluss klemmt – reinigen, Klopfer, Instandsetzung',2.5]],'z. B. Nachlauf (Feindosierung, gelernte Korrektur), Feuchte (Sonde kontrollieren), Brücke im Silo (Belüftung), Anbackungen/Tara (Klopfer, Reinigung), klemmender Verschluss (instand setzen).'),
+ u('Erklären Sie, warum die Eigenfeuchte der Gesteinskörnung korrigiert werden muss und was ohne Korrektur passiert.',[['Gesteinskörnung bringt Oberflächenwasser mit',2],['Nassmasse = Trockenmasse × (1 + Feuchte) wird dosiert',3],['Wasser im Gestein wird von der Zugabe abgezogen',3],['Ohne Korrektur: zu viel Wasser, w/z steigt, Festigkeit und Dauerhaftigkeit sinken, Beton zu weich',2]],'Feuchtes Gestein enthält Wasser. Die Steuerung wiegt mehr nasses Material ab und zieht das enthaltene Wasser vom Zugabewasser ab. Ohne Korrektur fehlt Gestein und es ist zu viel Wasser im Beton: höherer w/z-Wert, geringere Festigkeit, weichere Konsistenz.'),
+ u('Welche Maßnahmen sind vor dem Befahren eines Mischers zur Reinigung oder Instandsetzung erforderlich?',[['Freischalten (Hauptschalter aus)',2],['Gegen Wiedereinschalten sichern (persönliches Schloss)',2],['Stillstand bzw. Spannungsfreiheit feststellen',2],['Befahrerlaubnis / Freigabe einholen',2],['Sicherungsposten stellen, PSA tragen',2]],'Freischalten, gegen Wiedereinschalten sichern, Stillstand prüfen, schriftliche Freigabe, zweite Person als Sicherungsposten, persönliche Schutzausrüstung.'),
+ u('Vergleichen Sie Betonverflüssiger und Fließmittel hinsichtlich Wirkung und Einsatz.',[['Beide verbessern die Verarbeitbarkeit ohne zusätzliches Wasser',3],['BV: geringere Wirkung, für steifere bis plastische Konsistenzen',3],['FM: starke Wirkung, für fließfähige Betone und niedrige w/z-Werte',3],['Dosierung in % vom Zementgewicht',1]],'Beide verflüssigen bzw. sparen Wasser. BV wirkt schwächer (F2–F3), FM stark (F4–F6, Pump- und Sichtbeton, hochfester Beton). Dosierung bezogen auf den Zement.'),
+ u('Nennen Sie sechs Angaben, die ein Lieferschein für Beton nach Eigenschaften enthalten muss.',[['Lieferwerk, Lieferscheinnummer, Datum',2],['Uhrzeit der Beladung bzw. des ersten Wasserzusatzes',2],['Festigkeitsklasse und Expositionsklassen',2],['Konsistenzklasse',1],['Größtkorn',1],['Menge in m³, Kunde/Baustelle, Fahrzeug',2]],'z. B. Werk, Nummer, Datum, Beladezeit, Kunde/Baustelle, Menge, Festigkeitsklasse, Expositionsklassen, Konsistenz, Größtkorn, ggf. Chloridgehaltsklasse, Zusatzmittel.'),
+ u('Erklären Sie die Aufgabe von Luftporenbildnern und wie der Luftgehalt geprüft wird.',[['Erzeugen kleine, gleichmäßig verteilte Luftporen',3],['Ausweichraum für gefrierendes Wasser, Frost-Tausalz-Widerstand',3],['Prüfung mit dem Luftgehaltsprüfgerät (Druckausgleichsverfahren)',3],['Mindestluftgehalt je nach Größtkorn einhalten',1]],'LP-Mittel erzeugen Mikroluftporen als Expansionsraum für Eis. Prüfung am Frischbeton mit dem Druckausgleichsverfahren; der geforderte Mindestluftgehalt hängt vom Größtkorn ab.'),
+ u('Mit welchen Maßnahmen im Werk stellen Sie im Winter eine ausreichende Frischbetontemperatur sicher?',[['Wasser erwärmen',3],['Gesteinskörnung erwärmen oder frostfrei lagern',3],['Zement mit hoher Anfangsfestigkeit / höherer Zementgehalt',2],['Fahrzeiten kurz halten, Temperatur messen und dokumentieren',2]],'Warmwasser, beheizte bzw. abgedeckte Gesteinskörnung, CEM … R oder mehr Zement, ggf. Beschleuniger, kurze Wege, Temperatur prüfen (mindestens +5 °C).')]})},
+plan:{n:'Arbeitsplanung',min:90,ab:2,mk:()=>{const s=rnd(4,10,.5);return {G:[
+ gn(`Eine Zeichnung im Maßstab 1:50 zeigt eine Länge von ${nf(s,1)} cm. Wie groß ist sie in Wirklichkeit?`,s*.5,2,'m',[s*5,s*.05,s*50/1000]),
+ g('Was bedeutet im Fließbild ein Kreis mit dem Buchstaben M?',['Messstelle','Motor','Mischer','Manometer','Magnetventil'],1),
+ g('Welches Symbol steht im Fließbild für ein Ventil?',['Kreis mit Querstrich','Zwei Dreiecke mit Spitze aneinander','Rechteck mit Diagonale','Gestrichelte Linie','Pfeil im Kreis'],1),
+ g('Laut Wartungsplan: Welche Arbeit ist täglich fällig?'+tbl(['Arbeit','Intervall'],[['Mischwerkzeuge auf Verschleiß prüfen','wöchentlich'],['Mischer nach Schichtende reinigen','täglich'],['Getriebeöl wechseln','jährlich'],['Silofilter abreinigen','monatlich'],['Wägezellen kalibrieren','halbjährlich']]),['Mischwerkzeuge prüfen','Mischer reinigen','Getriebeöl wechseln','Silofilter abreinigen','Wägezellen kalibrieren'],1),
+ g('Ablaufdiagramm einer Charge: Welche Komponente braucht am längsten?'+tbl(['Komponente','Start (s)','Ende (s)'],[['Sand 0/2','0','9'],['Kies 2/8','10','16'],['Zement','0','14'],['Wasser','0','11'],['Fließmittel','4','12']]),['Sand 0/2','Kies 2/8','Zement','Wasser','Fließmittel'],2),
+ g('Bauteil: Außenwand, frei bewittert, ohne Taumittel. Welche Expositionsklassen sind maßgebend?',['X0','XC1','XC4 und XF1','XD3 und XF4','XA2'],2),
+ g('Bauteil: befahrene Rampe mit Tausalz, frei bewittert. Welche Klassen passen?',['XC1','XC4 und XF1','XD3 und XF4','XA1','X0'],2),
+ g('Zement CEM II/A-LL 42,5 N: Wofür steht „A“?',['Kleinerer Anteil des zweiten Hauptbestandteils (6–20 %)','Alkaliarm','Hohe Anfangsfestigkeit','Ausländische Herkunft','Erhöhte Sulfatbeständigkeit'],0),
+ g('Der Konsistenzverlauf der aktuellen Charge endet deutlich höher als bei der Vorcharge. Was bedeutet das?',['Beton ist weicher','Beton ist steifer, z. B. zu wenig Wasser','Mischzeit zu lang','Wassertemperatur zu hoch','Zementsilo fast leer'],1),
+ g('Welches Dokument beschreibt den sicheren Umgang mit einer bestimmten Maschine am Arbeitsplatz?',['Lieferschein','Betriebsanweisung','Rezeptur','Tarifvertrag','Prüfprotokoll'],1,1),
+ g('Mit welcher Formel bildest du in der Tabellenkalkulation den Mittelwert der Zellen B2 bis B6?',['=SUMME(B2:B6)','=MITTELWERT(B2:B6)','=MAX(B2:B6)','=ANZAHL(B2:B6)','=RUNDEN(B2:B6)'],1),
+ g('Ein rundes, blaues Sicherheitszeichen ist ein …',['Verbotszeichen','Warnzeichen','Gebotszeichen','Rettungszeichen','Brandschutzzeichen'],2,1),
+ g('Siebdurchgang einer Gesteinskörnung bei 2 mm: 34 %. Was bedeutet das?',['34 % der Masse sind größer als 2 mm','34 % der Masse sind kleiner als 2 mm','Das Größtkorn ist 34 mm','Die Feuchte beträgt 34 %','34 % Sand im Zement'],1),
+ g('Nach DIN 31051 gehört das Prüfen und Messen zur Feststellung des Ist-Zustands zur …',['Wartung','Inspektion','Instandsetzung','Verbesserung','Entsorgung'],1),
+ g('In welcher Ansicht wird nach Projektionsmethode 1 die Draufsicht angeordnet?',['Über der Vorderansicht','Unter der Vorderansicht','Links der Vorderansicht','Rechts der Vorderansicht','Gar nicht'],1)],
+ U:[
+ u('Planen Sie den Wechsel von Silo S2 auf Silo S4 während der Produktion, weil S2 leer läuft. Nennen Sie die Arbeitsschritte.',[['Prüfen, ob S4 dieselbe Zementart enthält wie die Rezeptur verlangt',3],['Dosierung stoppen, laufende Charge sauber abschließen',2],['Silozuordnung in der Steuerung umstellen',2],['Lieferung für S2 disponieren, Bestand dokumentieren',2],['Ersten Charge nach dem Wechsel überwachen',1]],'Zementart prüfen, Charge beenden, Silozuordnung umschalten, Nachlieferung bestellen, Wechsel dokumentieren, erste Charge kontrollieren.'),
+ u('Unterscheiden Sie Wartung, Inspektion und Instandsetzung und geben Sie je ein Beispiel aus dem Mischwerk.',[['Wartung: Abnutzungsvorrat erhalten, z. B. schmieren, reinigen',3],['Inspektion: Ist-Zustand feststellen, z. B. Verschleiß messen',3],['Instandsetzung: Soll-Zustand wiederherstellen, z. B. Schaufeln tauschen',3],['Zuordnung zu DIN 31051',1]],'Wartung (Schmieren der Lager), Inspektion (Spaltmaß messen), Instandsetzung (Mischschaufeln tauschen) – Grundmaßnahmen der Instandhaltung nach DIN 31051.'),
+ u('Ein Ablaufdiagramm zeigt, dass die Zementdosierung seit drei Chargen immer länger dauert. Welche Ursachen prüfen Sie in welcher Reihenfolge?',[['Füllstand Silo prüfen',2],['Brückenbildung / Belüftung prüfen',3],['Schnecke und Antrieb prüfen (Verschleiß, Motorschutz)',3],['Waage/Anbackungen und Messkette prüfen',2]],'Zuerst einfache Ursachen (Füllstand, Belüftung), dann Fördertechnik (Schnecke, Antrieb), zuletzt Waage und Messkette.'),
+ u('Erstellen Sie eine Werkzeug- und Materialliste für den Tausch der Mischschaufeln.',[['Schlüssel bzw. Drehmomentschlüssel',2],['Ersatzschaufeln, Schrauben, Muttern',2],['Lehre / Messmittel für das Spaltmaß',2],['Persönliches Schloss, Absperrmaterial',2],['PSA: Helm, Handschuhe, Sicherheitsschuhe, ggf. Atemschutz',2]],'Drehmomentschlüssel, Ersatzteile, Spaltmaßlehre, Sicherungsmittel, PSA, Beleuchtung, Reinigungswerkzeug.'),
+ u('Lesen Sie die Tabelle und bewerten Sie die drei Chargen.'+tbl(['Charge','Zement Soll','Zement Ist','w/z','Ausbreitmaß','Klasse'],[['1','1020 kg','1028 kg','0,50','510 mm','F4'],['2','1020 kg','1066 kg','0,49','480 mm','F4'],['3','1020 kg','1019 kg','0,58','560 mm','F4']]),[['Charge 1 in Ordnung',3],['Charge 2: Zement +4,5 % außerhalb ±3 %, Ausbreitmaß unter F4',3],['Charge 3: w/z zu hoch, Ausbreitmaß über F4, vermutlich Wasser/Feuchte falsch',3],['Konsequenz: Ursache klären, ggf. Charge nicht ausliefern',1]],'Charge 1 i. O.; Charge 2 Zementüberdosierung und zu steif; Charge 3 zu viel Wasser, zu weich. Ursachen klären und Freigabe prüfen.')]}}},
+math:{n:'Technische Mathematik',min:90,ab:2,mk:()=>{const G=[];
+ {const a=rnd(680,780,5),p=rnd(3,7,.1);G.push(gn(`Rezeptur: ${a} kg/m³ Sand 0/2 trocken, Feuchte ${nf(p,1)} %. Wie viel Wasser bringt der Sand je m³ mit?`,a*p/100,1,'kg',[a*p/1000,a*(1+p/100)]))}
+ {const a=rnd(680,780,5),p=rnd(3,7,.1);G.push(gn(`${a} kg/m³ Sand trocken bei ${nf(p,1)} % Feuchte. Welche Nassmasse ist je m³ zu dosieren?`,a*(1+p/100),0,'kg',[a*(1-p/100),a+p]))}
+ {const z=rnd(280,380,10),w=rnd(150,190,5);G.push(gn(`Zement ${z} kg/m³, wirksames Wasser ${w} kg/m³. Wie groß ist der w/z-Wert?`,w/z,2,'',[z/w/10,(w+20)/z]))}
+ {const z=rnd(280,380,10),wz=[.45,.5,.55,.6][rnd(0,3)];G.push(gn(`Höchstzulässiger w/z-Wert ${nf(wz,2)}, Zement ${z} kg/m³. Wie viel wirksames Wasser ist höchstens zulässig?`,z*wz,0,'kg/m³',[z/wz]))}
+ {const v=rnd(5,15,.5),m=[2.5,3][rnd(0,1)],n=Math.ceil(v/m-1e-9);G.push(gn(`Auftrag ${nf(v,1)} m³, Mischer ${nf(m,1)} m³. Wie viele Chargen sind mindestens nötig?`,n,0,'',[n+1,n-1,n+2,Math.floor(v/m)]))}
+ {const s=rnd(900,1100,1),i=s+rnd(-40,40,1)||s+15;G.push(gn(`Zement Soll ${s} kg, Ist ${i} kg. Wie groß ist die Abweichung?`,(i-s)/s*100,1,'%',[-(i-s)/s*100,(i-s)/i*100*1.5]))}
+ {const z=rnd(300,380,10),w=rnd(160,185,5),fm=rnd(2,4,.1);const vg=1000-z/3.1-w-fm/1.07-15;G.push(gn(`Stoffraum für 1 m³: Zement ${z} kg (3,1 kg/dm³), Wasser ${w} kg, FM ${nf(fm,1)} kg (1,07 kg/dm³), Luft 15 dm³. Welches Volumen bleibt für die Gesteinskörnung?`,vg,0,'dm³',[1000-z/3.1-w,vg*2.65]))}
+ {const vg=rnd(660,720,1);G.push(gn(`Für die Gesteinskörnung stehen ${vg} dm³ zur Verfügung, Kornrohdichte 2,65 kg/dm³. Welche Masse ergibt sich?`,vg*2.65,0,'kg',[vg/2.65,vg*2.4]))}
+ {const p=rnd(30,60,5),c=9,uu=rnd(50,90,5),n=Math.ceil(uu/(c/p*60)-1e-9);G.push(gn(`Eine Pumpe fördert ${p} m³/h. Fahrmischer fassen ${c} m³, ein Umlauf dauert ${uu} min. Wie viele Fahrmischer sind für ununterbrochenes Pumpen nötig?`,n,0,'',[n+1,n-1,n+2,Math.max(1,n-2)]))}
+ {const t=rnd(25,60,1),z=rnd(280,380,10);G.push(gn(`Im Silo liegen ${t} t Zement, Rezeptur ${z} kg/m³. Wie viele m³ Beton lassen sich noch herstellen (abgerundet)?`,Math.floor(t*1000/z),0,'m³',[Math.floor(t*z/1000),Math.floor(t*100/z)]))}
+ {const m1=rnd(4.2,4.8,.01),m2=m1+rnd(18.6,19.6,.01);G.push(gn(`Rohdichte: Gefäß 8,0 l leer ${nf(m1,2)} kg, gefüllt ${nf(m2,2)} kg. Frischbetonrohdichte?`,(m2-m1)/8*1000,0,'kg/m³',[m2/8*1000,(m2-m1)/10*1000]))}
+ {const z=rnd(300,400,10),pc=[.4,.6,.8,1,1.2][rnd(0,4)],b=3;G.push(gn(`Fließmittel ${nf(pc,1)} % vom Zementgewicht. Zement ${z} kg/m³, Charge ${b} m³. Wie viel FM ist je Charge zu dosieren?`,z*pc/100*b,2,'kg',[z*pc/100,z*pc*b/10]))}
+ {const kg=rnd(3,9,.1),rho=1.06,ras=.05,imp=Math.round(kg/rho/ras);G.push(gn(`Ein Zusatzmittel (Dichte 1,06 kg/l) wird über einen Durchflusszähler mit 0,05 l je Impuls dosiert. Wie viele Impulse ergeben ${nf(kg,1)} kg?`,imp,0,'Impulse',[Math.round(kg/ras),Math.round(kg*rho/ras)]))}
+ {const q=rnd(150,300,10),m=rnd(1500,2500,50);G.push(gn(`Ein Dosierverschluss liefert ${q} kg/s. Wie lange dauert das Dosieren von ${m} kg (ohne Feindosierung)?`,m/q,1,'s',[q/m*100,m/q*60]))}
+ {const T1=rnd(30,45,1),Tg=rnd(-2,8,1),Tw=[10,45][rnd(0,1)],z=330,gg=1850,w=170;const T=(.84*(z*T1+gg*Tg)+4.19*w*Tw)/(.84*(z+gg)+4.19*w);G.push(gn(`Zement ${z} kg mit ${T1} °C, Gestein ${gg} kg mit ${Tg} °C, Wasser ${w} kg mit ${Tw} °C. c(Zement, Gestein) = 0,84, c(Wasser) = 4,19 kJ/(kg·K). Frischbetontemperatur?`,T,1,'°C',[(T1+Tg+Tw)/3]))}
+ const U=[];
+ {const v=6,b=3,z=320,w=180,s=750,k=1105,p=4.8;U.push(u(`Berechnen Sie die Sollwerte einer Charge von ${b} m³: Zement ${z} kg/m³, Wasser wirksam ${w} kg/m³, Sand 0/2 trocken ${s} kg/m³ (Feuchte ${nf(p,1)} %), Kies trocken ${k} kg/m³ (Feuchte vernachlässigen).`,[['Zement je Charge 960 kg',2],[`Sand nass je Charge ${nf(s*b*(1+p/100))} kg`,3],[`Wasser im Sand ${nf(s*b*p/100)} kg`,2],[`Zugabewasser ${nf(w*b-s*b*p/100)} kg`,2],['Lösungsweg nachvollziehbar',1]],`Zement 320·3 = 960 kg; Sand nass 750·3·1,048 = ${nf(s*b*(1+p/100))} kg; Wasser im Sand 750·3·0,048 = ${nf(s*b*p/100)} kg; Zugabewasser 180·3 − ${nf(s*b*p/100)} = ${nf(w*b-s*b*p/100)} kg; Kies 1105·3 = 3315 kg.`))}
+ U.push(u('Eine Baustelle braucht 64 m³ mit einer Pumpe (Leistung 32 m³/h). Fahrmischer 8 m³, Umlaufzeit 75 min. Berechnen Sie Pumpzeit, Anzahl Fuhren und benötigte Fahrzeuge.',[['Pumpzeit 64 ÷ 32 = 2 h',3],['Fuhren 64 ÷ 8 = 8',2],['Entladezeit je Fahrzeug 8 ÷ 32 h = 15 min',2],['Fahrzeuge 75 ÷ 15 = 5',3]],'Pumpzeit 2 h, 8 Fuhren, alle 15 min ein Fahrzeug, bei 75 min Umlauf also 5 Fahrmischer.'))
+ U.push(u('Stoffraumrechnung: Zement 340 kg (3,1), Wasser 170 kg, FM 2,7 kg (1,07), Luft 15 dm³, Gesteinskörnung 2,65 kg/dm³. Berechnen Sie die Masse der Gesteinskörnung je m³.',[['Zement 109,7 dm³',2],['Wasser 170 dm³, FM 2,5 dm³',2],['Rest für Gestein ≈ 702,8 dm³',3],['Masse ≈ 1862 kg',3]],'1000 − 109,7 − 170 − 2,5 − 15 = 702,8 dm³; 702,8 · 2,65 ≈ 1862 kg.'))
+ U.push(u('Eine Zuschlagwaage zeigt beim Stopp 2 040 kg an, nach Beruhigung 2 062 kg. Soll 2 060 kg. Berechnen Sie den Nachlauf und die Abweichung und bewerten Sie das Ergebnis.',[['Nachlauf 22 kg',3],['Abweichung +0,1 %',3],['Innerhalb ±3 %, in Ordnung',2],['Nachlaufkorrektur: Abschaltpunkt ≈ 22 kg vor Soll',2]],'Nachlauf 2062 − 2040 = 22 kg; Abweichung (2062 − 2060) ÷ 2060 = +0,1 %; in Toleranz; künftig 22 kg vor Soll abschalten.'))
+ U.push(u('LP-Mittel: 0,15 % vom Zement, Zement 340 kg/m³, Charge 3 m³, Dichte 1,01 kg/l, Raster 0,02 l/Impuls. Berechnen Sie Masse, Volumen und Impulse.',[['Masse 1,53 kg',3],['Volumen ≈ 1,51 l',3],['Impulse ≈ 76',3],['Rundung auf ganze Impulse begründet',1]],'340·3·0,0015 = 1,53 kg; 1,53 ÷ 1,01 ≈ 1,515 l; 1,515 ÷ 0,02 ≈ 76 Impulse.'))
+ U.push(u('Wie viele Tonnen Zement verbraucht das Werk an einem Tag mit 180 m³ C25/30 (320 kg/m³) und 95 m³ C30/37 (340 kg/m³)? Reicht ein Silo mit 62 t?',[['57,6 t für C25/30',3],['32,3 t für C30/37',3],['Summe 89,9 t',2],['Nein, Nachlieferung oder zweites Silo nötig',2]],'180·0,32 = 57,6 t; 95·0,34 = 32,3 t; zusammen 89,9 t > 62 t.'))
+ return {G,U}}},
+wiso:{n:'Wirtschafts- und Sozialkunde',min:60,ab:2,mk:()=>({G:[
+ g('Wie lange darf die Probezeit in der Berufsausbildung dauern?',['höchstens 2 Wochen','mindestens 1, höchstens 4 Monate','genau 3 Monate','6 Monate','12 Monate'],1),
+ g('Wo wird der Ausbildungsvertrag in das Verzeichnis eingetragen?',['Beim Finanzamt','Bei der zuständigen Stelle (IHK)','Bei der Berufsschule','Bei der Krankenkasse','Beim Arbeitsgericht'],1),
+ g('Ein Azubi will nach der Probezeit die Berufsausbildung aufgeben. Welche Kündigungsfrist gilt?',['keine','1 Woche','2 Wochen','4 Wochen','3 Monate'],3),
+ g('Wer zahlt die Beiträge zur gesetzlichen Unfallversicherung?',['Der Arbeitnehmer allein','Der Arbeitgeber allein','Beide je zur Hälfte','Der Staat','Die Krankenkasse'],1),
+ g('Ab wie vielen ständigen wahlberechtigten Arbeitnehmern kann ein Betriebsrat gewählt werden?',['2','3','5','10','20'],2),
+ g('Wen vertritt die Jugend- und Auszubildendenvertretung?',['Alle Beschäftigten','Jugendliche unter 18 und Auszubildende unter 25','Nur Leitende','Nur Praktikanten','Den Arbeitgeber'],1),
+ g('Ein Azubi ist zu Beginn des Kalenderjahres 16 Jahre alt. Wie viele Werktage Urlaub stehen ihm mindestens zu?',['20','24','25','27','30'],3),
+ g('Welche Versicherung gehört NICHT zur gesetzlichen Sozialversicherung?',['Krankenversicherung','Pflegeversicherung','Rentenversicherung','Haftpflichtversicherung','Arbeitslosenversicherung'],3),
+ g('Wer schließt einen Flächentarifvertrag ab?',['Betriebsrat und Arbeitgeber','Gewerkschaft und Arbeitgeberverband','IHK und Berufsschule','Staat und Gewerkschaft','Azubi und Ausbilder'],1),
+ g('Was regelt eine Betriebsvereinbarung?',['Bundesweite Mindestlöhne','Betriebliche Angelegenheiten zwischen Arbeitgeber und Betriebsrat','Steuersätze','Prüfungsordnungen','Tarifliche Grundlöhne'],1),
+ g('Was ist Voraussetzung für die Zulassung zur Abschlussprüfung?',['Führerschein','Ordnungsgemäß geführter Ausbildungsnachweis','Note 2 in der Berufsschule','Mitgliedschaft in der Gewerkschaft','Volljährigkeit'],1),
+ g('Was bedeutet Friedenspflicht?',['Kein Streik über Inhalte eines laufenden Tarifvertrags','Kündigungsverbot für Azubis','Pflicht zur Betriebsversammlung','Verbot von Überstunden','Schlichtung vor Gericht'],0),
+ g('Wer überwacht neben der Berufsgenossenschaft die Einhaltung des Arbeitsschutzes?',['Gewerbeaufsicht bzw. Arbeitsschutzbehörde','Bundesagentur für Arbeit','Handwerkskammer','Finanzamt','Ordnungsamt'],0),
+ g('Was erhält der Azubi am Ende der Ausbildung vom Ausbildungsbetrieb?',['Ein schriftliches Ausbildungszeugnis','Eine Meisterurkunde','Einen Gesellenbrief','Ein Arbeitslosengeld','Eine Abfindung'],0),
+ g('Welcher Betrag wird vom Bruttolohn NICHT abgezogen?',['Lohnsteuer','Rentenversicherungsbeitrag','Beitrag zur Unfallversicherung','Krankenversicherungsbeitrag','Arbeitslosenversicherungsbeitrag'],2),
+ g('Welche Rechtsform haftet unbeschränkt mit dem Privatvermögen aller Gesellschafter?',['GmbH','AG','OHG','eG','GmbH & Co. KG (Kommanditisten)'],2),
+ g('Was ist ein Streik?',['Kollektive Arbeitsniederlegung zur Durchsetzung tariflicher Ziele','Fristlose Kündigung','Aussperrung durch den Arbeitgeber','Betriebsversammlung','Schlichtungsverfahren'],0),
+ g('Welche Aussage zum Jugendarbeitsschutz trifft zu?',['Jugendliche dürfen täglich 10 Stunden arbeiten','Jugendliche dürfen höchstens 8 Stunden täglich und 40 Stunden wöchentlich arbeiten','Jugendliche haben keinen Anspruch auf Pausen','Nachtarbeit ist uneingeschränkt erlaubt','Berufsschulzeit wird nicht angerechnet'],1)],
+ U:[
+ u('Nennen Sie je drei Pflichten des Auszubildenden und des Ausbildenden.',[['Azubi: Lernpflicht / Sorgfalt',1.5],['Azubi: Weisungen befolgen, Berufsschule besuchen',2],['Azubi: Betriebsordnung, Schweigepflicht, Ausbildungsnachweis',1.5],['Betrieb: Ausbildungspflicht, Ausbildungsmittel kostenlos',2],['Betrieb: Vergütung zahlen, Freistellung für Berufsschule/Prüfung',2],['Betrieb: Zeugnis ausstellen, Fürsorge',1]],'Azubi: lernen, Weisungen folgen, Berufsschule, Nachweis führen, Schweigepflicht. Betrieb: ausbilden, Mittel stellen, Vergütung, Freistellung, Zeugnis.'),
+ u('Erläutern Sie die fünf Zweige der Sozialversicherung und wer die Beiträge trägt.',[['Kranken-, Pflege-, Renten-, Arbeitslosenversicherung',4],['Unfallversicherung (Berufsgenossenschaft)',2],['Beiträge der ersten vier grundsätzlich von Arbeitnehmer und Arbeitgeber',2],['Unfallversicherung zahlt allein der Arbeitgeber',2]],'KV, PV, RV, AV paritätisch (mit Besonderheiten), UV allein Arbeitgeber über die Berufsgenossenschaft.'),
+ u('Welche Mitbestimmungsrechte hat der Betriebsrat? Nennen Sie drei Beispiele.',[['Arbeitszeitregelung, Pausen',3],['Betriebsordnung, Urlaubsplan',3],['Anhörung bei Kündigungen, Einstellungen',3],['Gesundheitsschutz / Unfallverhütung',1]],'z. B. Beginn und Ende der Arbeitszeit, Urlaubsgrundsätze, Arbeitsschutz; Anhörung bei Kündigung.'),
+ u('Was ist ein Tarifvertrag und welche Inhalte regelt ein Manteltarifvertrag?',[['Vertrag zwischen Gewerkschaft und Arbeitgeber(verband)',3],['Rechtsnormen für Mitglieder, Friedenspflicht',2],['Manteltarif: Arbeitszeit, Urlaub, Kündigungsfristen, Zuschläge',5]],'Tarifvertrag: schriftliche Vereinbarung der Tarifparteien. Manteltarifvertrag regelt allgemeine Arbeitsbedingungen wie Arbeitszeit, Urlaub, Zuschläge, Kündigungsfristen.')]})}};
+
+const ORDER=['tech','plan','math','wiso'];
+const note=p=>p>=92?'sehr gut':p>=81?'gut':p>=67?'befriedigend':p>=50?'ausreichend':p>=30?'mangelhaft':'ungenügend';
+let RES={};try{RES=JSON.parse(localStorage.getItem('tbsim-schriftlich')||'{}')}catch(e){RES={}}
+const save=()=>{try{localStorage.setItem('tbsim-schriftlich',JSON.stringify(RES))}catch(e){}};
+function cover(){$('vCover').hidden=false;$('vExam').hidden=true;$('vRes').hidden=true;
+ $('areas').innerHTML=ORDER.map(k=>{const b=BANK[k],r=RES[k],x=b.mk();return `<div class="area"><div><h3>${b.n}</h3><p>${b.min} min · ${x.G.length} gebundene (${b.ab} zur Abwahl) · ${x.U.length} ungebundene${k==='tech'?' · zählt doppelt':''}</p></div><button type="button" class="pri" data-k="${k}">${r?'Erneut':'Beginnen'}</button>${r?`<div class="res">Letztes Ergebnis: <b class="mono">${r.p} Punkte</b> · ${note(r.p)} · ${esc(r.at)}</div>`:''}</div>`}).join('');
+ const v=ORDER.map(k=>RES[k]?RES[k].p:null),ok=v.every(x=>x!=null),tot=ok?Math.round((2*v[0]+v[1]+v[2]+v[3])/5):null;
+ $('sum').innerHTML=`<div><span>Kenntnisprüfung</span><b>${tot??'–'}</b><span>${tot!=null?note(tot):'alle vier Bereiche ablegen'}</span></div><div><span>Technologie</span><b>${v[0]??'–'}</b><span>${v[0]!=null?note(v[0]):'mindestens ausreichend nötig'}</span></div><div><span>Ergebnis</span><b style="font-size:18px;color:${tot==null?'inherit':tot>=50&&v[0]>=50?'var(--ok)':'var(--bad)'}">${tot==null?'offen':tot>=50&&v[0]>=50?'bestanden':'nicht bestanden'}</b><span>schriftlicher Teil</span></div>`;
+ window.scrollTo(0,0)}
+$('areas').onclick=e=>{const b=e.target.closest('[data-k]');if(b)start(b.dataset.k)};
+
+let X=null,tick=null;
+function start(k){const b=BANK[k],x=b.mk();
+ X={k,b,G:x.G,U:x.U,ga:x.G.map(()=>null),abw:x.G.map(()=>false),ua:x.U.map(()=>''),uab:x.U.map(()=>false),i:0,end:Date.now()+b.min*60e3};
+ armed=0;$('submitHint').textContent='';$('vCover').hidden=true;$('vExam').hidden=false;$('exTitle').textContent=b.n;draw();clearInterval(tick);tick=setInterval(clock,500);clock();window.scrollTo(0,0)}
+function clock(){if(!X)return;const r=Math.max(0,X.end-Date.now()),m=Math.floor(r/60e3),s=Math.floor(r/1e3)%60;$('clock').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;$('clock').classList.toggle('low',r<5*60e3);if(r<=0)submit(true)}
+const total=()=>X.G.length+X.U.length;
+function draw(){const i=X.i,isG=i<X.G.length;
+ $('exInfo').textContent=`Aufgabe ${i+1} von ${total()}`;
+ if(isG){const q=X.G[i];$('qBox').innerHTML=`<div class="no">Gebundene Aufgabe ${i+1}${q.n?' <span class="tag">★ nicht abwählbar</span>':''}${X.abw[i]?' <span class="tag">abgewählt</span>':''}</div><p class="t">${q.t}</p><div class="opts">${q.o.map((o,j)=>`<button type="button" data-o="${j}" aria-pressed="${X.ga[i]===j}"><b>${j+1}</b><span>${o}</span></button>`).join('')}</div>${q.n?'':`<label class="abw"><input type="checkbox" id="cAbw" ${X.abw[i]?'checked':''} style="width:22px;height:22px"> Diese Aufgabe abwählen (${X.abw.filter(Boolean).length} von ${X.b.ab} abgewählt)</label>`}`;
+  $('qBox').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{X.ga[i]=X.ga[i]===+b.dataset.o?null:+b.dataset.o;draw()});
+  const c=$('cAbw');if(c)c.onchange=()=>{if(c.checked&&X.abw.filter(Boolean).length>=X.b.ab){c.checked=false;$('submitHint').textContent=`Es dürfen genau ${X.b.ab} Aufgaben abgewählt werden.`;return}X.abw[i]=c.checked;draw()}}
+ else{const j=i-X.G.length,q=X.U[j],mx=q.crit.reduce((s,c)=>s+c[1],0);$('qBox').innerHTML=`<div class="no">Ungebundene Aufgabe ${j+1} <span class="tag">${nf(mx)} Punkte</span>${X.uab[j]?' <span class="tag">abgewählt</span>':''}</div><p class="t">${q.t}</p><textarea id="ta" aria-label="Antwort" placeholder="Antwort in eigenen Worten, bei Rechnungen mit Lösungsweg">${esc(X.ua[j])}</textarea><label class="abw"><input type="checkbox" id="cUab" ${X.uab[j]?'checked':''} style="width:22px;height:22px"> Diese ungebundene Aufgabe abwählen (höchstens 1)</label>`;
+  $('ta').oninput=e=>{X.ua[j]=e.target.value;drawMB()};$('cUab').onchange=e=>{if(e.target.checked&&X.uab.filter(Boolean).length>=1){e.target.checked=false;return}X.uab[j]=e.target.checked;draw()}}
+ $('bPrev').disabled=i===0;$('bNext').disabled=i===total()-1;drawMB()}
+function drawMB(){$('mbg').innerHTML='<span></span>'+[1,2,3,4,5].map(n=>`<span class="h">${n}</span>`).join('')+'<span class="h">ab</span>'+X.G.map((q,i)=>`<span class="n ${i===X.i?'cur':''}" data-go="${i}">${i+1}${q.n?'★':''}</span>${[0,1,2,3,4].map(j=>`<button type="button" class="${X.ga[i]===j?'on':''} ${i===X.i?'cur':''}" data-m="${i}|${j}" aria-label="Aufgabe ${i+1}, Antwort ${j+1}">${j+1}</button>`).join('')}${q.n?'<span></span>':`<button type="button" class="x ${X.abw[i]?'on':''}" data-x="${i}" aria-label="Aufgabe ${i+1} abwählen">×</button>`}`).join('');
+ const done=X.ga.filter((v,i)=>v!=null&&!X.abw[i]).length;$('mbCnt').textContent=`${done} beantwortet · ${X.abw.filter(Boolean).length}/${X.b.ab} abgewählt`;
+ $('ung').innerHTML=X.U.map((q,j)=>`<button type="button" class="${X.ua[j].trim()?'on':''} ${X.i===X.G.length+j?'cur':''}" data-go="${X.G.length+j}">U${j+1}${X.uab[j]?'×':''}</button>`).join('')}
+$('mbg').onclick=e=>{const t=e.target.closest('[data-m],[data-x],[data-go]');if(!t)return;
+ if(t.dataset.m){const [i,j]=t.dataset.m.split('|').map(Number);X.ga[i]=X.ga[i]===j?null:j;X.i=i}
+ else if(t.dataset.x){const i=+t.dataset.x;if(!X.abw[i]&&X.abw.filter(Boolean).length>=X.b.ab){$('submitHint').textContent=`Es dürfen genau ${X.b.ab} Aufgaben abgewählt werden.`;return}X.abw[i]=!X.abw[i];X.i=i}
+ else X.i=+t.dataset.go;draw()};
+$('ung').onclick=e=>{const t=e.target.closest('[data-go]');if(t){X.i=+t.dataset.go;draw()}};
+$('bPrev').onclick=()=>{X.i--;draw()};$('bNext').onclick=()=>{X.i++;draw()};
+let armed=0;
+$('bSubmit').onclick=()=>{const open=X.ga.filter((v,i)=>v==null&&!X.abw[i]).length,ab=X.abw.filter(Boolean).length;
+ if(Date.now()-armed>4000){armed=Date.now();$('submitHint').textContent=`${open} gebundene Aufgaben ohne Antwort, ${ab} von ${X.b.ab} abgewählt. Zum Abgeben noch einmal tippen.`;return}submit(false)};
+$('bAbort').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('bAbort').textContent='Wirklich abbrechen?';setTimeout(()=>$('bAbort').textContent='Abbrechen',4000);return}clearInterval(tick);X=null;cover()};
+function submit(auto){clearInterval(tick);const x=X;
+ // fehlende Abwahl: letzte abwählbare Aufgaben streichen
+ let need=x.b.ab-x.abw.filter(Boolean).length;for(let i=x.G.length-1;i>=0&&need>0;i--)if(!x.G[i].n&&!x.abw[i]){x.abw[i]='auto';need--}
+ if(!x.uab.some(Boolean)&&x.U.length>4){}
+ x.auto=auto;x.score=x.U.map(()=>({}));$('vExam').hidden=true;$('vRes').hidden=false;$('resTitle').textContent=x.b.n+' · Auswertung';drawRes();window.scrollTo(0,0)}
+function calcRes(x){const gi=x.G.map((q,i)=>i).filter(i=>!x.abw[i]),gr=gi.filter(i=>x.ga[i]===x.G[i].a).length,gp=gi.length?gr/gi.length*100:0;
+ const ui=x.U.map((q,j)=>j).filter(j=>!x.uab[j]),um=ui.reduce((s,j)=>s+x.U[j].crit.reduce((a,c)=>a+c[1],0),0),ug=ui.reduce((s,j)=>s+x.U[j].crit.reduce((a,c,ci)=>a+(x.score[j][ci]?c[1]:0),0),0),up=um?ug/um*100:0;
+ return {gi,gr,gp,ug,um,up,p:Math.round(gp*.5+up*.5)}}
+function drawRes(){const x=X,r=calcRes(x);
+ $('resBox').innerHTML=`<div class="head"><b>${x.b.n}</b><span>${x.auto?'Automatisch abgegeben: Zeit abgelaufen':'Abgegeben'}</span></div>
+ <div class="score"><div><span>Gebundene Aufgaben (50 %)</span><b>${nf(r.gp)}</b><span>${r.gr} von ${r.gi.length} richtig</span></div><div><span>Ungebundene Aufgaben (50 %)</span><b id="upv">${nf(r.up)}</b><span id="ugv">${nf(r.ug,1)} von ${nf(r.um,1)} Punkten</span></div><div><span>Prüfungsbereich</span><b id="pv">${r.p}</b><span id="nv">${note(r.p)}</span></div><div><span>Speichern</span><button type="button" class="pri" id="bSave" style="width:100%;margin-top:6px">Ergebnis übernehmen</button></div></div>
+ <p class="mut" style="font-size:14px">Bewerte die ungebundenen Aufgaben unten selbst: Hake jeden Bewertungspunkt ab, den deine Antwort sinngemäß enthält. Erst dann „Ergebnis übernehmen“.</p>
+ <h2 style="margin-top:20px">Ungebundene Aufgaben</h2>${x.U.map((q,j)=>`<div class="rv ${x.uab[j]?'ab':''}"><p><b>U${j+1}.</b> ${q.t}</p>${x.uab[j]?'<p><i>abgewählt</i></p>':`<p class="mut" style="font-size:13px">Deine Antwort</p><div class="ans">${esc(x.ua[j])||'<i>keine Antwort</i>'}</div><p><b>Musterlösung:</b> ${q.mus}</p><div class="crit">${q.crit.map((c,ci)=>`<label><input type="checkbox" data-u="${j}|${ci}" ${x.score[j][ci]?'checked':''}><span>${c[0]}</span><b class="mono">${nf(c[1],1)} P</b></label>`).join('')}</div>`}</div>`).join('')}
+ <h2 style="margin-top:20px">Gebundene Aufgaben</h2>${x.G.map((q,i)=>{const ab=x.abw[i],ok=x.ga[i]===q.a;return `<div class="rv ${ab?'ab':ok?'ok':'no'}"><p><b>${i+1}.</b> ${q.t}</p>${ab?`<p><i>${ab==='auto'?'nicht gewertet (fehlende Abwahl)':'abgewählt'}</i></p>`:''}<p>Deine Antwort: <b>${x.ga[i]!=null?(x.ga[i]+1)+' – '+q.o[x.ga[i]]:'keine'}</b></p>${ok?'':`<p>Richtig: <b>${q.a+1} – ${q.o[q.a]}</b></p>`}</div>`}).join('')}`;
+ $('resBox').onchange=e=>{const c=e.target.closest('[data-u]');if(!c)return;const [j,ci]=c.dataset.u.split('|').map(Number);x.score[j][ci]=c.checked;const r2=calcRes(x);$('upv').textContent=nf(r2.up);$('ugv').textContent=`${nf(r2.ug,1)} von ${nf(r2.um,1)} Punkten`;$('pv').textContent=r2.p;$('nv').textContent=note(r2.p)};
+ $('bSave').onclick=()=>{const r2=calcRes(x);RES[x.k]={p:r2.p,at:new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})};save();$('bSave').textContent='Gespeichert ✓';$('bSave').disabled=true}}
+$('bBack').onclick=()=>{X=null;cover()};
+// ================= Praktische Prüfung an der Mischanlage =================
+const PSILO=['CEM I 42,5 R','CEM II/A-LL 42,5 N','CEM III/A 42,5 N'];
+const PZM=[{k:'fm',n:'Fließmittel',t:'FM',rho:1.06,ras:.05},{k:'bv',n:'Betonverflüssiger',t:'BV',rho:1.15,ras:.05},{k:'lp',n:'LP 2000',t:'LP',rho:1.01,ras:.02},{k:'vz',n:'RC 671',t:'VZ',rho:1.10,ras:.05}];
+const PAG=[{k:'a0',n:'Sand 0/2'},{k:'a1',n:'Kies 2/8'},{k:'a2',n:'Kies 8/16'}];
+const KOP={F2:[350,410],F3:[420,480],F4:[490,550],F5:[560,620]};
+const PREZ=[
+ {n:'C20/25 XC1 F3 GK16',ex:'XC1',z:280,w:185,zm:{bv:.3},mt:30,cem:1,ko:'F3',wz:.75},
+ {n:'C25/30 XC4/XF1 F3 GK16',ex:'XC4, XF1',z:320,w:180,zm:{fm:.5},mt:30,cem:1,ko:'F3',wz:.60},
+ {n:'C25/30 XC2/XA1 F3 GK16',ex:'XC2, XA1',z:300,w:175,zm:{bv:.4},mt:30,cem:2,ko:'F3',wz:.60},
+ {n:'C30/37 XD1 F4 GK16',ex:'XD1',z:340,w:170,zm:{fm:.8},mt:30,cem:0,ko:'F4',wz:.55},
+ {n:'C30/37 XC4/XD1/XF4 F3 GK16 LP',ex:'XC4, XD1, XF4',z:340,w:153,zm:{fm:.5,lp:.15},mt:45,cem:0,ko:'F3',wz:.50},
+ {n:'C35/45 XD3 F5 GK16',ex:'XD3',z:380,w:160,zm:{fm:1.0,vz:.3},mt:45,cem:0,ko:'F5',wz:.45}];
+PREZ.forEach(r=>{r.zk={};PZM.forEach(z=>r.zk[z.k]=Math.round(r.z*(r.zm[z.k]||0)/100*100)/100);const air=r.zm.lp?45:15,vz=PZM.reduce((s,z)=>s+r.zk[z.k]/z.rho,0),tot=(1000-r.z/3.1-r.w-vz-air)*2.65;r.a=[.36,.26,.38].map(p=>Math.round(tot*p/5)*5)});
+const PC=[...PAG.map(a=>({...a,s:1,r:240,d:5,td:.6})),{k:'z',n:'Zement',s:1,r:55,d:1,td:.9},{k:'w',n:'Wasser',liq:1,r:12,rho:1,ras:.5},...PZM.map(z=>({k:z.k,n:z.n,liq:1,r:.25,rho:z.rho,ras:z.ras}))];
+const PCK=Object.fromEntries(PC.map(c=>[c.k,c]));
+const FAULTS={bridge:{s:'Zementwaage: Gewicht steigt nicht, Schnecke läuft',fix:'Silo belüften',d:4},gate:{s:'Zuschlagwaage: Gewicht steigt nach dem Abschalten weiter',fix:'Verschluss von Hand schließen',d:3},pump:{s:'Wasserzähler zählt sehr langsam, Pumpe läuft',fix:'Pumpe entlüften',d:4},flap:{s:'Entleeren angefordert, Endlage „Klappe offen“ fehlt',fix:'Klappe mit Handpumpe öffnen',d:5},estop:{s:'Alle Antriebe aus, Not-Aus-Kreis unterbrochen',fix:'Ursache prüfen, Not-Aus entriegeln',d:5}};
+const PQ={
+ fein:{q:'Prüfer: „Warum schalten Sie vor dem Sollwert auf Feindosierung?“',o:['Damit der Mischer nicht überlastet','Weil nach dem Schließen noch Material nachfällt und fein der Nachlauf klein bleibt','Weil das Band sonst schief läuft','Weil die Waage nur fein misst'],a:1},
+ add:{q:'Prüfer: „Warum dosieren Sie die Körnungen nacheinander?“',o:['Die Zuschlagwaage wiegt additiv, jede Körnung wird als Zuwachs gemessen','Weil der Radlader nur einen Bunker füllt','Wegen der Feuchtesonde','Das ist egal, nur Gewohnheit'],a:0},
+ lq:{q:'Prüfer: „Wie wird die Zusatzmittelmenge erfasst?“',o:['Mit der Zementwaage','Über einen Durchflusszähler, der Impulse in einem festen Raster zählt','Nach Augenmaß am Tank','Über die Leistungsaufnahme des Mischers'],a:1},
+ mix:{q:'Prüfer: „Woran erkennen Sie jetzt die Konsistenz?“',o:['Am Füllstand im Silo','An der Leistungsaufnahme des Mischerantriebs','Am Wasserzähler','An der Ampel'],a:1},
+ out:{q:'Prüfer: „Welche Bedingungen müssen vor dem Entleeren erfüllt sein?“',o:['Nur der Fahrer muss da sein','Fahrmischer in Position, Trommel dreht, Mindestmischzeit erreicht, kein Not-Aus','Zementwaage muss voll sein','Lieferschein muss gedruckt sein'],a:1},
+ flt:{q:'Prüfer: „Was tun Sie, nachdem die Störung behoben ist?“',o:['Sofort weiterproduzieren und nichts notieren','Ursache und Maßnahme dokumentieren und die betroffene Charge besonders prüfen','Die Anlage abschalten und nach Hause gehen','Den Kunden anrufen'],a:1}};
+const SAFE=[['Mischer leer, Revisionsdeckel geschlossen und verriegelt',1],['Not-Aus-Taster frei zugänglich und geprüft',1],['Persönliche Schutzausrüstung getragen',1],['Niemand im Gefahrenbereich von Bändern und Mischerbühne',1],['Silozuordnung mit der Zementart der Rezeptur abgeglichen',1],['Schutzgitter am Wiegeband für bessere Sicht abgenommen',0],['Mischer kurz ohne Rückmeldung an die Kollegen anlaufen lassen',0],['Fahrer über Ampel und Ladestelle eingewiesen',1]];
+let P=null,pTick=null,pLast=0;
+function pStart(){const r=PREZ[Math.floor(Math.random()*PREZ.length)],M=[2.5,3][Math.floor(Math.random()*2)],V=rnd(4,9,.5),n=Math.ceil(V/M-1e-9),m=[rnd(3.5,6.5,.1),rnd(1.5,3,.1),rnd(.5,1.5,.1)];
+ const b=V/n,need={n,b,z:r.z*b,a:r.a.map((a,i)=>a*b*(1+m[i]/100)),w:(r.w-r.a.reduce((s,a,i)=>s+a*m[i]/100,0))*b,silo:r.cem,mt:r.mt};
+ PZM.forEach(z=>{need[z.k]=r.zk[z.k]*b;need['i_'+z.k]=Math.round(need[z.k]/(z.rho*z.ras))});
+ P={r,M,V,n,m,need,ph:'info',end:Date.now()+60*60e3,plan:{},planScore:0,safe:SAFE.map(()=>false),faults:shuffle(Object.keys(FAULTS)).slice(0,2),wrong:0,q:{},qs:0,qn:0,log:[],cur:0,disc:0,rows:[],truck:{load:0,pos:false},doc:{},bins:[.8,.75,.7],silos:[.6,.7,.65]};
+ $('vCover').hidden=true;$('vPrak').hidden=false;clearInterval(pTick);pTick=setInterval(pClock,500);pRender();window.scrollTo(0,0)}
+function pClock(){if(!P)return;const r=Math.max(0,P.end-Date.now());$('pClock').textContent=`${String(Math.floor(r/60e3)).padStart(2,'0')}:${String(Math.floor(r/1e3)%60).padStart(2,'0')}`;$('pClock').classList.toggle('low',r<5*60e3);if(r<=0&&P.ph!=='res'){P.timeout=true;pLog('Vorgabezeit abgelaufen','al');pFinish()}}
+const PH=[['info','Information'],['plan','Planung'],['safe','Sicherheit'],['run','Durchführung'],['doc','Kontrolle'],['res','Bewertung']];
+function pLog(t,c){P.log.unshift({t:new Date().toLocaleTimeString('de-DE'),m:t,c});const l=$('pLogBox');if(l)l.innerHTML=P.log.slice(0,60).map(x=>`<div class="${x.c||''}">${x.t} ${esc(x.m)}</div>`).join('')}
+function pRender(){$('pSteps').innerHTML=PH.map(([k,n])=>`<span class="${P.ph===k?'on':''}">${n}</span>`).join('');const B=$('pBody');
+ const r=P.r;
+ if(P.ph==='info'){B.innerHTML=`<div class="sheet"><div class="head"><b>Prüfungsauftrag</b><span>Vorgabezeit 60 min</span></div>
+ <p>Sie sind an der Mischanlage eingesetzt. Stellen Sie den folgenden Auftrag im <b>Handbetrieb</b> her. Planen Sie zuerst die Sollwerte je Charge, prüfen Sie die Anlage vor dem Anfahren, fahren Sie die Chargen und dokumentieren Sie das Ergebnis. Der Prüfungsausschuss stellt Ihnen während der Durchführung Fragen.</p>
+ <dl class="kv"><dt>Sorte</dt><dd>${r.n}</dd><dt>Menge</dt><dd>${nf(P.V,1)} m³</dd><dt>Mischer</dt><dd>${nf(P.M,1)} m³ Nutzinhalt</dd><dt>Rezeptur je m³</dt><dd>Zement ${r.z} kg · Wasser wirksam ${r.w} kg · Sand 0/2 ${r.a[0]} kg · Kies 2/8 ${r.a[1]} kg · Kies 8/16 ${r.a[2]} kg (trocken)</dd>
+ <dt>Zusatzmittel</dt><dd>${PZM.filter(z=>r.zm[z.k]).map(z=>`${z.n} (${z.t}) ${nf(r.zm[z.k],2)} % vom Zement · Dichte ${nf(z.rho,2)} kg/l · Raster ${nf(z.ras,2)} l/Impuls`).join('<br>')}</dd>
+ <dt>Feuchtesonden</dt><dd>Sand 0/2 ${nf(P.m[0],1)} % · Kies 2/8 ${nf(P.m[1],1)} % · Kies 8/16 ${nf(P.m[2],1)} %</dd><dt>Silobelegung</dt><dd>${PSILO.map((s,i)=>`S${i+1}: ${s}`).join(' · ')}</dd>
+ <dt>Zement laut Rezeptur</dt><dd>${PSILO[r.cem]}</dd><dt>Mindestmischzeit</dt><dd>laut Rezeptur ${r.mt} s</dd><dt>Konsistenz</dt><dd>${r.ko} (${KOP[r.ko].join('–')} mm)</dd></dl>
+ <div class="nav"><button type="button" class="pri" id="pGo">Weiter zur Planung</button></div></div>`;$('pGo').onclick=()=>{P.ph='plan';pRender()};return}
+ if(P.ph==='plan'){const f=(id,lab,unit,step)=>`<tr><td>${lab}</td><td class="r"><input id="pl_${id}" inputmode="decimal" value="${esc(P.plan[id]??'')}"></td><td>${unit}</td></tr>`;
+  B.innerHTML=`<div class="pgrid"><div class="sheet"><div class="head"><b>Sollwertliste je Charge</b><span>Planung</span></div>
+  <p class="mut" style="font-size:14px">Berechne die Sollwerte. Die Anlage übernimmt deine Werte genau so: Fehler hier wirken sich in der Produktion aus. Kommazahlen mit Komma oder Punkt.</p>
+  <table class="tb"><tbody>${f('n','Anzahl Chargen','')}${f('b','Volumen je Charge','m³')}${f('z','Zement','kg')}${f('a0','Sand 0/2 nass','kg')}${f('a1','Kies 2/8 nass','kg')}${f('a2','Kies 8/16 nass','kg')}${f('w','Zugabewasser','kg')}
+  ${PZM.filter(z=>r.zm[z.k]).map(z=>f(z.k,`${z.n} (${z.t})`,'kg')+f('i_'+z.k,`${z.t} Impulse`,'Imp.')).join('')}
+  <tr><td>Zementsilo</td><td class="r"><select id="pl_silo"><option value="">wählen …</option>${PSILO.map((s,i)=>`<option value="${i}" ${String(P.plan.silo)===String(i)?'selected':''}>S${i+1} · ${s}</option>`).join('')}</select></td><td></td></tr>${f('mt','Mindestmischzeit','s')}</tbody></table>
+  <p class="mut" id="plHint" style="font-size:14px"></p><div class="nav"><button type="button" id="pBackInfo">Auftrag ansehen</button><button type="button" class="pri" id="pPlanOk">Sollwerte übernehmen</button></div></div>
+  <div class="sheet"><div class="head"><b>Merkhilfe</b><span>Formeln</span></div><p style="font-size:14px">Chargen = Menge ÷ Mischerinhalt, aufrunden<br>Nassmasse = trocken × Volumen × (1 + Feuchte)<br>Zugabewasser = (w − Σ trocken × Feuchte) × Volumen<br>Zusatzmittel = Zement × Dosierung %<br>Impulse = Masse ÷ (Dichte × Raster)</p></div></div>`;
+  $('pBackInfo').onclick=()=>{pSavePlan();P.ph='info';pRender()};
+  $('pPlanOk').onclick=()=>{pSavePlan();const keys=['n','b','z','a0','a1','a2','w','mt',...PZM.filter(z=>r.zm[z.k]).flatMap(z=>[z.k,'i_'+z.k])];const miss=keys.filter(k=>!isFinite(P.plan[k]));if(miss.length||P.plan.silo===''||P.plan.silo==null){$('plHint').textContent='Bitte alle Felder ausfüllen.';return}pGradePlan();P.ph='safe';pRender()};return}
+ if(P.ph==='safe'){B.innerHTML=`<div class="sheet" style="max-width:760px"><div class="head"><b>Prüfung vor dem Anfahren</b><span>Arbeitssicherheit</span></div><p>Hake ab, was vor dem Anfahren zu erledigen ist. Nicht alles hier ist richtig.</p><div class="chk">${SAFE.map((s,i)=>`<label><input type="checkbox" data-s="${i}" ${P.safe[i]?'checked':''}><span>${s[0]}</span></label>`).join('')}</div><div class="nav"><button type="button" class="pri" id="pSafeOk">Anlage anfahren</button></div></div>`;
+  B.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>P.safe[+c.dataset.s]=c.checked);$('pSafeOk').onclick=()=>{P.ph='run';pInitRun();pRender()};return}
+ if(P.ph==='run'){B.innerHTML=`<div class="pgrid"><div class="hmi">
+  <div class="row3">${PAG.map((a,i)=>`<div class="eq"><h4>Bunker ${a.n}</h4><span class="led" id="ld_${a.k}"></span><div class="v">${nf(P.m[i],1)} %</div><div class="lvl"><i id="lv_${a.k}"></i></div></div>`).join('')}${PSILO.map((s,i)=>`<div class="eq"><h4>Silo S${i+1} · ${s}</h4><span class="led" id="ld_s${i}"></span><div class="lvl"><i id="lv_s${i}"></i></div></div>`).join('')}</div>
+  <div class="row3"><div class="disp"><small>Zuschlagwaage (additiv)</small><span id="dA">0 kg</span></div><div class="disp"><small>Zementwaage</small><span id="dZ">0 kg</span></div><div class="disp"><small>Wasserzähler</small><span id="dW">0 Imp.</span></div><div class="disp"><small>Zusatzmittel</small><span id="dF">0 Imp.</span></div></div>
+  <div class="row3"><div class="eq"><h4>Mischer ${nf(P.M,1)} m³</h4><span class="led" id="ld_mx"></span><div class="v" id="mxS">leer</div><div id="mxI" class="mut" style="font-size:13px"></div></div><div class="eq"><h4>Fahrmischer</h4><span class="led" id="ld_tr"></span><div class="v" id="trS">fährt ein</div><div class="mut" style="font-size:13px" id="trI"></div></div></div>
+  <div class="sheet" style="padding:10px"><div class="ctl" id="pCtl"></div><div class="nav"><button type="button" id="pEmpty">Waagen entleeren</button><button type="button" id="pOut">Mischer entleeren</button></div></div>
+  </div><div><div id="pFlt"></div><div class="sheet" style="padding:12px;margin-top:10px"><div class="head" style="margin-bottom:8px"><b>Meldungen</b><span id="pState"></span></div><div class="log" id="pLogBox"></div><p class="mut" style="font-size:13px;margin:8px 0 0">Chargen fertig: <b id="pDone">0</b> von ${P.plan.n}</p></div></div></div>`;
+  $('pCtl').innerHTML=PC.filter(c=>c.s||c.k==='w'||(P.r.zm[c.k])).map(c=>`<div class="cr" id="cr_${c.k}"><div class="n">${c.n}${c.liq?`<small>${nf(c.ras,2)} l/Imp.</small>`:''}</div><div class="v" id="cv_${c.k}"></div><div class="cbar"><i id="cb_${c.k}"></i><b></b></div><div class="b">${c.liq?`<button type="button" data-l="${c.k}" data-a="1">Wiegen</button><button type="button" data-l="${c.k}" data-a="0">Stopp</button>`:`<button type="button" data-k="${c.k}" data-a="1">Grob</button><button type="button" data-k="${c.k}" data-a="2">Fein</button><button type="button" data-k="${c.k}" data-a="0">Stopp</button>`}</div></div>`).join('');
+  $('pCtl').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.l?pCmdL(b.dataset.l,+b.dataset.a):pCmd(b.dataset.k,+b.dataset.a)};
+  $('pEmpty').onclick=pEmptyReq;$('pOut').onclick=pOutReq;pLog('Anlage angefahren, Fahrmischer fährt ein');pRenderFlt();return}
+ if(P.ph==='doc'){const rw=P.rows;B.innerHTML=`<div class="sheet"><div class="head"><b>Kontrolle und Dokumentation</b><span>Chargenprotokoll</span></div>
+  <table class="tb"><thead><tr><th>Charge</th><th class="r">Zement</th><th class="r">Wasser Zugabe</th><th class="r">Sand nass</th><th class="r">Kies 2/8</th><th class="r">Kies 8/16</th>${PZM.filter(z=>r.zm[z.k]).map(z=>`<th class="r">${z.t}</th>`).join('')}<th class="r">Mischzeit</th><th class="r">Ausbreitmaß</th></tr></thead><tbody>${rw.map(x=>`<tr><td>${x.n}</td><td class="r">${nf(x.ist.z)} kg</td><td class="r">${nf(x.ist.w,1)} kg</td>${PAG.map(a=>`<td class="r">${nf(x.ist[a.k])} kg</td>`).join('')}${PZM.filter(z=>r.zm[z.k]).map(z=>`<td class="r">${nf(x.ist[z.k],2)} kg</td>`).join('')}<td class="r">${nf(x.mix)} s</td><td class="r">${x.am} mm</td></tr>`).join('')}</tbody></table>
+  <p class="mut" style="font-size:14px">Sollwerte laut Rezeptur je Charge: Zement ${nf(P.need.z,0)} kg · Wasser ${nf(P.need.w,1)} kg · Sand ${nf(P.need.a[0])} kg · Kies 2/8 ${nf(P.need.a[1])} kg · Kies 8/16 ${nf(P.need.a[2])} kg · Feuchte wie im Auftrag.</p>
+  <table class="tb" style="margin-top:12px"><tbody>
+  <tr><td>Zementabweichung von Charge 1 in % (gegenüber Rezeptur)</td><td class="r"><input id="dc_dz" inputmode="decimal"></td></tr>
+  <tr><td>w/z-Wert von Charge 1 (2 Nachkommastellen, Eigenfeuchte berücksichtigen)</td><td class="r"><input id="dc_wz" inputmode="decimal"></td></tr>
+  <tr><td>Konsistenzklasse von Charge 1 laut Ausbreitmaß</td><td class="r"><select id="dc_ko"><option value="">wählen</option>${Object.keys(KOP).map(k=>`<option>${k}</option>`).join('')}<option>außerhalb</option></select></td></tr>
+  <tr><td>Welche Chargen sind auslieferbar (alle Werte in Toleranz, w/z eingehalten)?</td><td class="r">${rw.map(x=>`<label style="margin-left:8px"><input type="checkbox" class="dc_ok" value="${x.n}" style="width:20px;height:20px"> ${x.n}</label>`).join('')}</td></tr>
+  <tr><td>Lieferschein: späteste Entladung (Beladeende ${P.endT}) als hh:mm</td><td class="r"><input id="dc_t" placeholder="hh:mm"></td></tr></tbody></table>
+  <div class="nav"><button type="button" class="pri" id="pDocOk">Prüfung abschließen</button></div></div>`;
+  $('pDocOk').onclick=()=>{P.doc={dz:$('dc_dz').value,wz:$('dc_wz').value,ko:$('dc_ko').value,ok:[...document.querySelectorAll('.dc_ok:checked')].map(c=>+c.value),t:$('dc_t').value};pFinish()};return}
+ if(P.ph==='res')pRes()}
+function pSavePlan(){const g=id=>{const e=$('pl_'+id);return e?parseFloat(String(e.value).replace(',','.')):NaN};['n','b','z','a0','a1','a2','w','mt',...PZM.flatMap(z=>[z.k,'i_'+z.k])].forEach(k=>{const v=g(k);if(isFinite(v))P.plan[k]=v;else if($('pl_'+k))delete P.plan[k]});const s=$('pl_silo');if(s)P.plan.silo=s.value}
+function pGradePlan(){const N=P.need,p=P.plan,ok=(v,t,tol)=>Math.abs(v-t)<=Math.max(tol*Math.abs(t),.0001);const res=[['n',p.n===N.n],['b',ok(p.b,N.b,.01)],['z',ok(p.z,N.z,.01)],['a0',ok(p.a0,N.a[0],.01)],['a1',ok(p.a1,N.a[1],.01)],['a2',ok(p.a2,N.a[2],.01)],['w',ok(p.w,N.w,.02)],['silo',+p.silo===N.silo],['mt',p.mt>=N.mt]];
+ PZM.filter(z=>P.r.zm[z.k]).forEach(z=>{res.push([z.k,ok(p[z.k],N[z.k],.02)]);res.push(['i_'+z.k,Math.abs(p['i_'+z.k]-N['i_'+z.k])<=1])});P.planRes=res;P.planScore=res.filter(x=>x[1]).length/res.length}
+// --- Durchführung: Physik ---
+function pInitRun(){P.sc=null;P.mx={ph:'empty'};P.truck={ph:'ein',t:0,load:0};P.nl=Object.fromEntries(PC.map(c=>[c.k,c.liq?1:c.r*.2*.3]));P.nz={};P.F={};P.cur=0;P.disc=0;pLast=performance.now();requestAnimationFrame(pLoop)}
+function pNewBatch(){const p=P.plan,soll={a0:p.a0,a1:p.a1,a2:p.a2,z:p.z,w:p.w};PZM.forEach(z=>soll[z.k]=P.r.zm[z.k]?p[z.k]:0);const z0=()=>Object.fromEntries(PC.map(c=>[c.k,0]));
+ P.sc={ph:'dosing',n:P.cur+1,soll,ist:z0(),fly:z0(),g:z0(),q:z0(),ql:z0(),rd:z0(),vol:z0(),imp:z0(),pf:z0(),tgt:{},run:z0(),learn:{},stopRd:{},stopImp:{}};P.cur++;pLog(`Charge ${P.sc.n}: Sollwerte geladen`)}
+const pDisp=k=>Math.max(0,Math.round(P.sc.rd[k]/PCK[k].d)*PCK[k].d),pLq=k=>P.sc.imp[k]*PCK[k].ras*PCK[k].rho,pHas=k=>P.F[k]&&P.F[k].fix>=0;
+function pFault(k){if(P.F[k]||!P.faults.includes(k))return;P.faults=P.faults.filter(x=>x!==k);P.F[k]={fix:-1,opts:shuffle([k,...shuffle(Object.keys(FAULTS).filter(x=>x!==k)).slice(0,2)])};pLog('Störung: '+FAULTS[k].s,'al');pRenderFlt()}
+function pRenderFlt(){const b=$('pFlt');if(!b)return;const ks=Object.keys(P.F);b.innerHTML=ks.map(k=>`<div class="flt"><b>Störung</b><div>${FAULTS[k].s}</div>${P.F[k].fix>0?`<div>${FAULTS[k].fix} … ${Math.ceil(P.F[k].fix)} s</div>`:P.F[k].opts.map(o=>`<button type="button" class="red" data-dg="${k}|${o}">${FAULTS[o].fix}</button>`).join('')}</div>`).join('');
+ b.onclick=e=>{const t=e.target.closest('[data-dg]');if(!t)return;const [k,o]=t.dataset.dg.split('|');if(o===k){P.F[k].fix=FAULTS[k].d;pLog('Maßnahme: '+FAULTS[k].fix)}else{P.wrong++;P.F[k].opts=P.F[k].opts.filter(x=>x!==o);pLog(`Maßnahme „${FAULTS[o].fix}“ ohne Wirkung`,'al')}pRenderFlt()}}
+function pAsk(key){if(P.q[key]!=null||!PQ[key])return;P.q[key]='open';P.paused=true;const q=PQ[key];$('pModalBox').innerHTML=`<div class="head"><b>Fachgespräch</b><span>Prüfungsausschuss</span></div><p class="t" style="font-size:17px">${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button type="button" data-qa="${j}"><b>${j+1}</b><span>${o}</span></button>`).join('')}</div>`;$('pModal').hidden=false;
+ $('pModalBox').onclick=e=>{const b=e.target.closest('[data-qa]');if(!b)return;const ok=+b.dataset.qa===q.a;P.q[key]=ok;P.qn++;if(ok)P.qs++;$('pModal').hidden=true;P.paused=false;pLast=performance.now()}}
+function pCmd(k,a){if(P.paused)return;const sc=P.sc;if(!sc){if(a===0||P.cur>=P.plan.n)return;pNewBatch()}if(P.sc.ph!=='dosing')return;const S=P.sc;
+ if(a===0){if(S.run[k]){S.learn[k]=S.run[k];S.stopRd[k]=pDisp(k);S.run[k]=0;if(PAG.some(x=>x.k===k)&&P.faults.includes('gate')&&P.cur>=1)pFault('gate')}return}
+ if(PAG.some(x=>x.k===k)&&!S.run[k]&&PAG.some(x=>x.k!==k&&(S.run[x.k]||S.learn[x.k]||S.g[x.k]>0))){pLog('Zuschlagwaage additiv: erst stoppen und beruhigen lassen','al');return}
+ if(a===2&&S.run[k]===1)pAsk('fein');if(PAG.some(x=>x.k===k)&&PAG.some(x=>x.k!==k&&S.ist[x.k]>0))pAsk('add');S.run[k]=a;S.learn[k]=0}
+function pCmdL(k,a){if(P.paused)return;if(!P.sc){if(a===0||P.cur>=P.plan.n)return;pNewBatch()}const S=P.sc;if(S.ph!=='dosing')return;
+ if(a===0){if(S.run[k]){S.run[k]=0;S.stopImp[k]=S.imp[k];S.learn[k]=1}return}const c=PCK[k],t=Math.round(S.soll[k]/(c.rho*c.ras));if(t<=S.imp[k])return;S.tgt[k]=t;S.run[k]=1;S.learn[k]=0;if(k!=='w')pAsk('lq')}
+function pPhys(dt){const S=P.sc;if(!S||S.ph!=='dosing')return;const es=pHas('estop')||(P.F.estop&&P.F.estop.fix<0);
+ PC.filter(c=>c.s).forEach(c=>{const k=c.k,st=S.run[k];let tg=st===1?1:st===2?.2:0;const gi=PAG.findIndex(a=>a.k===k);if(P.F.gate&&P.F.gate.fix!==0&&gi===0)tg=1;if(es)tg=0;
+  S.g[k]+=tg>S.g[k]?Math.min(tg-S.g[k],dt*2.5):-Math.min(S.g[k]-tg,dt*3.3);P.nz[k]=(P.nz[k]||0)*(1-dt*1.5)+(Math.random()-.5)*dt*1.4;
+  let f=1;if(k==='z'&&P.F.bridge)f=0;if(gi===0)f*=Math.max(.6,1-2.5*P.m[0]/100);const q=Math.max(0,c.r*S.g[k]*f*(1+P.nz[k])),amt=q*dt;S.q[k]=q;S.fly[k]+=amt;
+  const land=S.fly[k]*Math.min(1,dt/c.td);S.fly[k]-=land;S.ist[k]+=land;S.ql[k]=land/dt;if(gi>=0)P.bins[gi]=Math.max(.05,P.bins[gi]-amt/30000);if(k==='z')P.silos[+P.plan.silo]=Math.max(.05,P.silos[+P.plan.silo]-amt/60000);
+  const raw=S.ist[k]+S.ql[k]*.3+(S.ql[k]>1?(Math.random()-.5)*c.d*2:0);S.rd[k]+=(raw-S.rd[k])*Math.min(1,dt/.3);
+  if(k==='z'&&st&&S.ist.z>S.soll.z*.4&&P.cur>=1)pFault('bridge');
+  if(S.learn[k]&&S.g[k]<=0&&S.fly[k]<.05+S.soll[k]*1e-4&&Math.abs(S.rd[k]-S.ist[k])<c.d){const tail=Math.max(0,pDisp(k)-S.stopRd[k]);if(S.learn[k]===2)P.nl[k]=P.nl[k]*.6+tail*.4;pLog(`${c.n}: Waage steht, ${nf(pDisp(k))} kg (Nachlauf ${nf(tail)} kg)`);S.learn[k]=0}});
+ PC.filter(c=>c.liq).forEach(c=>{const k=c.k,on=S.run[k]&&!es;S.pf[k]+=on?Math.min(1-S.pf[k],dt*2):-Math.min(S.pf[k],dt*5);if(k==='w'&&on&&P.cur>=2)pFault('pump');
+  const fl=c.r*S.pf[k]*(k==='w'&&P.F.pump?.3:1);S.vol[k]+=fl*dt;S.q[k]=fl;S.ist[k]=S.vol[k]*c.rho;S.imp[k]=Math.floor(S.vol[k]/c.ras+1e-9);
+  if(on&&S.tgt[k]!=null&&S.imp[k]>=S.tgt[k]){S.run[k]=0;S.stopImp[k]=S.imp[k];S.learn[k]=1}
+  if(S.learn[k]&&S.pf[k]<=0){pLog(`${c.n}: ${S.imp[k]} Impulse = ${nf(pLq(k),2)} kg`);S.learn[k]=0}})}
+const pBusy=()=>{const S=P.sc;return PC.some(c=>S.run[c.k]||S.learn[c.k])||PC.some(c=>c.s&&S.g[c.k]>0)};
+function pEmptyReq(){if(P.paused)return;const S=P.sc;if(!S||S.ph!=='dosing')return;if(P.F.gate){pLog('Verschluss klemmt, erst beheben','al');return}if(pBusy()){pLog('Waagen noch nicht in Ruhe','al');return}if(P.mx.ph!=='empty'){pLog('Mischer noch belegt','al');return}
+ S.ph='empty';S.p=0;P.mx={ph:'fill',bt:S,p:0,mix:0,kw:[]};pLog(`Charge ${S.n}: Waagen entleeren in den Mischer`)}
+function pOutReq(){if(P.paused)return;const M=P.mx;if(M.ph!=='mix')return;if(P.truck.ph!=='laden'){pLog('Kein Fahrzeug in Ladeposition','al');return}if(M.mix<P.r.mt)pLog(`Achtung: Mindestmischzeit ${P.r.mt} s nicht erreicht`,'al');pAsk('out');M.ph='out';M.q=0;if(P.faults.includes('flap'))pFault('flap')}
+function pPower(){const M=P.mx;if(M.ph==='empty')return 0;const b=P.need.b,ist=M.bt.ist,w=ist.w+PAG.reduce((s,a,i)=>s+ist[a.k]-ist[a.k]/(1+P.m[i]/100),0),base=26*b/3*Math.max(.4,1+(P.r.w-w/b)/50);
+ if(M.ph==='fill')return (base+30*b/3)*M.p;if(M.ph==='out')return base*(1-M.q)+3;return base+48*b/3*Math.exp(-M.mix/7)+2*Math.random()}
+function pRecord(){const M=P.mx,ist=M.bt.ist,b=P.need.b,dry=PAG.map((a,i)=>ist[a.k]/(1+P.m[i]/100)),wf=ist.w+PAG.reduce((s,a,i)=>s+ist[a.k]-dry[i],0),pl=((ist.fm||0)+.4*(ist.bv||0))/b,plR=P.r.zk.fm+.4*P.r.zk.bv;
+ const am=Math.round((KOP[P.r.ko][0]+KOP[P.r.ko][1])/2+(wf/b-P.r.w)*5+(pl-plR)*25+(Math.random()*14-7));P.rows.push({n:M.bt.n,ist:{...ist},mix:M.mix,wf,wz:wf/ist.z,am,dry})}
+function pLoop(t){if(!P||P.ph!=='run')return;let dt=Math.min(.1,(t-pLast)/1000);pLast=t;if(!P.paused){
+ for(const k in P.F)if(P.F[k].fix>0){P.F[k].fix-=dt;if(P.F[k].fix<=0){delete P.F[k];pLog('Störung behoben');pRenderFlt();pAsk('flt')}}
+ if(P.faults.includes('estop')&&P.mx.ph==='mix'&&P.mx.mix>8)pFault('estop');
+ const es=!!P.F.estop,T=P.truck;T.t+=dt;if(T.ph==='ein'&&T.t>6){T.ph='laden';pLog('Fahrmischer steht in Ladeposition')}
+ const n=Math.ceil(dt/.05);for(let i=0;i<n;i++)pPhys(dt/n);
+ const S=P.sc,M=P.mx;if(S&&S.ph==='empty'&&!es){S.p+=dt/8;M.p=S.p;if(S.p>=1){M.ph='mix';M.mix=0;P.sc=null;pLog(`Charge ${M.bt.n}: Mischer befüllt, Mischzeit läuft`)}}
+ if(M.ph==='mix'&&!es){M.mix+=dt;if(M.mix>5)pAsk('mix');const L=M.kw[M.kw.length-1];if(!L||M.mix-L>=.5)M.kw.push(M.mix)}
+ else if(M.ph==='out'&&!es&&!P.F.flap){M.q+=dt/8;T.load=(P.disc+Math.min(1,M.q))*P.need.b;if(M.q>=1){pRecord();P.disc++;P.mx={ph:'empty'};pLog(`Charge ${P.disc} im Fahrmischer`);if(P.disc>=P.plan.n||P.disc>=P.n){P.endT=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});P.ph='doc';pLog('Alle Chargen verladen');pRender();return}}}}
+ pDraw();requestAnimationFrame(pLoop)}
+function pDraw(){const S=P.sc,M=P.mx,T=P.truck,tx=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v},led=(id,on,f)=>{const e=$(id);if(e){e.classList.toggle('on',!!on&&!f);e.classList.toggle('flt',!!f)}};
+ PAG.forEach((a,i)=>{led('ld_'+a.k,S&&S.g[a.k]>0);$('lv_'+a.k).style.width=P.bins[i]*100+'%'});PSILO.forEach((s,i)=>{led('ld_s'+i,S&&S.run.z&&+P.plan.silo===i,S&&S.run.z&&P.F.bridge&&+P.plan.silo===i);$('lv_s'+i).style.width=P.silos[i]*100+'%'});
+ const f=S&&S.ph==='empty'?Math.max(0,1-S.p*1.15):1,v=k=>S?(PCK[k].liq?pLq(k):pDisp(k))*f:0;
+ tx('dA',nf(PAG.reduce((s,a)=>s+v(a.k),0))+' kg');tx('dZ',nf(v('z'))+' kg');tx('dW',(S?S.imp.w:0)+' Imp.');tx('dF',PZM.filter(z=>P.r.zm[z.k]).map(z=>`${z.t} ${S?S.imp[z.k]:0}`).join(' · '));
+ tx('mxS',{empty:'leer',fill:'befüllen',mix:'mischen',out:'entleeren'}[M.ph]);tx('mxI',M.ph==='empty'?'':`Mischzeit ${nf(M.mix||0)} s · ${nf(pPower(),1)} kW`);led('ld_mx',M.ph!=='empty'&&!P.F.estop,P.F.estop);
+ tx('trS',T.ph==='ein'?'fährt ein':'in Position');tx('trI',`${nf(T.load,1)} m³ geladen`);led('ld_tr',T.ph==='laden');tx('pDone',String(P.disc));tx('pState',P.paused?'Fachgespräch':S?`Waagen: Charge ${S.n}`:'Waagen leer');
+ PC.forEach(c=>{const cv=$('cv_'+c.k);if(!cv)return;const k=c.k;if(!S){tx('cv_'+k,'–');$('cb_'+k).style.width='0';$('cr_'+k).classList.remove('run');return}
+  const val=c.liq?pLq(k):pDisp(k),so=S.soll[k],q=so>0?val/so:0,tol=c.liq&&k!=='w'?.05:.03;tx('cv_'+k,c.liq?`${nf(val,2)} / ${nf(so,2)} kg · ${S.imp[k]} Imp.`:`${nf(val)} / ${nf(so)} kg`);
+  const b=$('cb_'+k);b.style.width=Math.min(100,q*80)+'%';b.className=q>1+tol?'hi':q>=1-tol?'ok':'';$('cr_'+k).classList.toggle('run',!!S.run[k]||(c.s&&S.g[k]>0))});
+ $('pEmpty').disabled=!S||S.ph!=='dosing';$('pOut').disabled=M.ph!=='mix'}
+// --- Bewertung ---
+function pFinish(){clearInterval(pTick);P.ph='res';$('pModal').hidden=true;pRender()}
+function pRes(){const r=P.r,N=P.need,rows=P.rows;
+ const plan=P.planRes?P.planScore*20:0;
+ const safe=SAFE.reduce((s,x,i)=>s+((!!P.safe[i])===!!x[1]?1:0),0)/SAFE.length*10;
+ const tolOK=(ist,soll,t)=>soll<=0||Math.abs(ist/soll-1)<=t;let chk=0,tot=0;rows.forEach(x=>{['z'].forEach(k=>{tot++;if(tolOK(x.ist.z,N.z,.03))chk++});tot++;if(tolOK(x.wf,r.w*N.b,.03))chk++;tot++;if(tolOK(x.dry.reduce((a,c)=>a+c,0),r.a.reduce((a,c)=>a+c,0)*N.b,.03))chk++;PZM.filter(z=>r.zm[z.k]).forEach(z=>{tot++;if(tolOK(x.ist[z.k],N[z.k],.05))chk++});tot++;if(x.wz<=r.wz+1e-9)chk++;tot++;if(x.mix>=r.mt)chk++});
+ const missing=Math.max(0,P.n-rows.length),dur=tot?(chk/tot)*30*(rows.length/Math.max(1,P.n)):0;
+ const flt=Math.max(0,15-5*P.wrong)*(P.faults.length&&rows.length<P.n?.5:1);
+ const fg=P.qn?P.qs/P.qn*15:0;
+ let doc=0;if(rows.length){const x=rows[0],dz=(x.ist.z/N.z-1)*100,ko=Object.keys(KOP).find(k=>x.am>=KOP[k][0]&&x.am<=KOP[k][1])||'außerhalb';const pr=s=>parseFloat(String(s).replace(',','.'));
+  if(Math.abs(pr(P.doc.dz)-dz)<=.2)doc+=2;if(Math.abs(pr(P.doc.wz)-x.wz)<=.011)doc+=2;if(P.doc.ko===ko)doc+=2;
+  const good=rows.filter(y=>tolOK(y.ist.z,N.z,.03)&&tolOK(y.wf,r.w*N.b,.03)&&y.wz<=r.wz+1e-9&&tolOK(y.dry.reduce((a,c)=>a+c,0),r.a.reduce((a,c)=>a+c,0)*N.b,.03)).map(y=>y.n);if(JSON.stringify(good)===JSON.stringify((P.doc.ok||[]).sort()))doc+=2;
+  if(P.endT&&P.doc.t){const [h,m]=P.endT.split(':').map(Number),e=(h*60+m+90)%1440,[h2,m2]=String(P.doc.t).split(':').map(Number);if(h2*60+m2===e)doc+=2}}
+ const parts=[['Planung: Sollwertliste',plan,20],['Arbeitssicherheit vor dem Anfahren',safe,10],['Durchführung: Dosiergenauigkeit, w/z, Mischzeit',dur,30],['Störungen erkennen und beheben',flt,15],['Fachgespräch',fg,15],['Kontrolle und Dokumentation',doc,10]];
+ const sum=Math.round(parts.reduce((s,x)=>s+x[1],0));RES.prak={p:sum,at:new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})};save();
+ $('pBody').innerHTML=`<div class="sheet"><div class="head"><b>Bewertungsbogen · praktische Prüfung Mischanlage</b><span>${P.timeout?'Zeit abgelaufen':'abgeschlossen'}</span></div>
+ <div class="score"><div><span>Ergebnis</span><b>${sum}</b><span>${note(sum)}</span></div><div><span>Chargen</span><b>${rows.length}/${P.n}</b><span>${missing?missing+' nicht hergestellt':'vollständig'}</span></div><div><span>Fehldiagnosen</span><b>${P.wrong}</b><span>Störungen</span></div><div><span>Fachgespräch</span><b>${P.qs}/${P.qn}</b><span>richtig</span></div></div>
+ <table class="tb bw" style="margin-top:14px"><thead><tr><th>Bewertungsbereich</th><th>Punkte</th></tr></thead><tbody>${parts.map(x=>`<tr><td>${x[0]}</td><td class="mono">${nf(x[1],1)} / ${x[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td class="mono"><b>${sum} / 100</b></td></tr></tbody></table>
+ <h3 style="margin-top:18px">Sollwertliste: deine Werte und die richtigen</h3><table class="tb"><thead><tr><th>Feld</th><th class="r">Deine Angabe</th><th class="r">Richtig</th><th></th></tr></thead><tbody>${(P.planRes||[]).map(([k,ok])=>{const lab={n:'Chargen',b:'m³ je Charge',z:'Zement kg',a0:'Sand nass kg',a1:'Kies 2/8 nass kg',a2:'Kies 8/16 nass kg',w:'Zugabewasser kg',silo:'Silo',mt:'Mischzeit s'}[k]||(k.startsWith('i_')?PZM.find(z=>'i_'+z.k===k).t+' Impulse':PZM.find(z=>z.k===k).t+' kg');const rv=k==='silo'?'S'+(N.silo+1):k.startsWith('a')&&k.length===2?nf(N.a[+k[1]],0):k==='mt'?'≥ '+N.mt:nf(N[k],k==='n'||k.startsWith('i_')?0:2);const yv=k==='silo'?'S'+(+P.plan.silo+1):nf(P.plan[k],k==='n'||k.startsWith('i_')?0:2);return `<tr><td>${lab}</td><td class="r">${yv}</td><td class="r">${rv}</td><td>${ok?'✓':'✗'}</td></tr>`}).join('')}</tbody></table>
+ <h3 style="margin-top:18px">Sicherheitsprüfung</h3><ul>${SAFE.map((s,i)=>`<li>${s[1]?'Erforderlich':'Falsch'}: ${s[0]} – ${(!!P.safe[i])===!!s[1]?'✓':'✗'}</li>`).join('')}</ul>
+ <div class="nav"><button type="button" class="pri" id="pNew">Neue praktische Prüfung</button><button type="button" id="pHome">Zur Übersicht</button></div></div>`;
+ $('pNew').onclick=pStart;$('pHome').onclick=()=>{P=null;$('vPrak').hidden=true;cover()}}
+$('pAbort').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('pAbort').textContent='Wirklich abbrechen?';setTimeout(()=>$('pAbort').textContent='Abbrechen',4000);return}clearInterval(pTick);P=null;$('pModal').hidden=true;$('vPrak').hidden=true;cover()};
+$('bPrak').onclick=pStart;
+
+const _cov=cover;cover=function(){_cov();const r=RES.prak;$('prakRes').innerHTML=r?`Letztes Ergebnis: <b class="mono">${r.p} Punkte</b> · ${note(r.p)} · ${esc(r.at)}`:'';$('bPrak').textContent=r?'Erneut':'Beginnen'};
+cover();
+}
+</script>
+</body>
+</html>
