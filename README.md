@@ -9,8 +9,8 @@ Aufbau nach § 8 der Ausbildungsverordnung von 2004 (SEIVerfMAusbV):
 - **Kenntnisprüfung (schriftlich, mit Zeitvorgabe):** Technologie (120 min, zählt doppelt), Arbeitsplanung (90 min), Technische Mathematik (90 min, Zahlenwerte bei jedem Start neu), Wirtschafts- und Sozialkunde (60 min)
 - **Fertigkeitsprüfung (praktisch):** Prüfungsstück „Steuerungsablauf Mischanlage“ (40 %) und vier Arbeitsproben (60 %)
   - AP 1 Anlage einstellen und in Betrieb nehmen: Auftrag im Handbetrieb im Simulator
-  - AP 2 Fehlersuche: Störungen zeigen nur Symptome, jede Fehldiagnose kostet Punkte
-  - AP 3 Probenahme, Frischbetonprüfung und Dokumentation
+  - AP 2 Fehlersuche: zwei versteckte Fehler (Feuchtesonde, Wasserzähler, Zementwaage, Zusatzmittelventil, Bunkerverschluss), die sich nicht melden; mit Prüfschritten wie Darrprobe, Auslitern oder Kontrollwägung eingrenzen und mit Baugruppe und Ursache melden
+  - AP 3 Probenahme, Frischbetonprüfung und Dokumentation, mit Rechenaufgabe zu Rohdichte und Liefermenge
   - AP 4 Instandsetzen: Mischschaufeln sicher tauschen
 - Auswertung mit IHK-Punkteschlüssel, Gewichtung und Bestehensregel; Ergebnisse bleiben im Browser gespeichert
 - Eigene Übungsaufgaben, keine Original-Prüfungsaufgaben der IHK oder PAL
